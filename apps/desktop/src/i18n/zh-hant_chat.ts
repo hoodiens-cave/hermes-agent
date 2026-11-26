@@ -32,7 +32,7 @@ export const zhHantChat = {
     openDirective: '開啟',
     queueMessage: '排隊訊息',
     incognito: '無痕',
-    incognitoHint: '無痕聊天：不使用記憶，不顯示在側邊欄，結束時連同紀錄一併刪除',
+    incognitoHint: '無痕模式：新聊天不使用記憶，也不顯示在側邊欄。關閉此模式或關閉視窗時會將其刪除',
     stop: '停止',
     send: '傳送',
     speaking: '說話中',

@@ -68,3 +68,21 @@ def test_secure_retirement_drops_the_retained_reply():
         return load_result(con.execute('SELECT value FROM state_meta WHERE key=?', (RESULT_PREFIX + aid,)).fetchone()[0])
     assert result('plain')['result']['final_response'] == 'secret reply'  # exact retries keep their reply
     assert 'final_response' not in result('secure')['result'] and result('secure')['result']['completed'] is True
+
+
+def test_an_orphaned_incognito_session_ends_at_once(monkeypatch):
+    """A Desktop window closed for good (or a killed terminal) leaves no viewer: an incognito session skips the
+    minutes-long reattach grace, even when ``orphan_end_grace_s`` is 0, and a stopped owner's leftovers end at boot."""
+    from gateway import session_viewer_close as close
+    incognito = {'incog'}
+    monkeypatch.setattr(close, 'authority_persistence', lambda authority: object())
+    monkeypatch.setattr(close, 'orphan_candidate', lambda authority, sid: True)
+    monkeypatch.setattr(close, '_incognito', lambda store, sid: sid in incognito)
+    monkeypatch.setattr(close, '_idle_s', lambda authority, sid: 0.0)
+    for grace in (300.0, 0.0):
+        monkeypatch.setattr(close, 'orphan_close_grace', lambda authority, startup=False, g=grace: g)
+        assert close._orphan_grace(None, 'incog') == close.INCOGNITO_ORPHAN_GRACE_S
+        assert close._orphan_grace(None, 'plain') == grace
+        delays = close.startup_orphan_delays(None, ['incog', 'plain'])
+        assert delays['incog'] == close.INCOGNITO_ORPHAN_GRACE_S
+        assert ('plain' in delays) is bool(grace)

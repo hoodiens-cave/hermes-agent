@@ -3799,7 +3799,7 @@ export const esOverrides = {
     openDirective: 'Abrir',
     queueMessage: 'Poner mensaje en cola',
     incognito: 'Incógnito',
-    incognitoHint: 'Chat de incógnito: sin memoria, oculto en la barra lateral y eliminado con su historial al terminar',
+    incognitoHint: 'Modo incógnito: los chats nuevos no usan memoria ni aparecen en la barra lateral. Al desactivarlo o cerrar la ventana se eliminan',
     steer: 'Guiar la ejecución actual',
     redirect: 'Redirigir la ejecución actual',
     stop: 'Detener',

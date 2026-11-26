@@ -1158,23 +1158,61 @@ export const $sessionsLoading = atom(true)
 export const $sessionsLoadError = atom(false)
 export const $activeSessionId = atom<string | null>(null)
 export const $selectedStoredSessionId = atom<string | null>(null)
-/** Incognito (`hermes --incognito`): the next new chat is created hidden, without memory, and deleted with its
- *  transcript when it ends. A choice for one draft, never written to disk; cleared once the chat is created. */
+/** Incognito mode (`hermes --incognito`): while on, every new chat is created hidden, without memory, and is
+ *  deleted with its transcript when the mode is turned off or the window closes (to the tray or for good).
+ *  Never written to disk: a new window starts with it off. */
 export const $newChatIncognito = atom(false)
-/** Runtime and stored ids of this window's incognito chats. They are never listed or resumable, so the ids
- *  this renderer created are all of them. */
+/** Runtime and stored ids of this window's incognito chats (badge lookups). They are never listed or
+ *  resumable, so the ids this renderer created are all of them. */
 export const $incognitoSessionIds = atom<ReadonlySet<string>>(new Set())
+/** Stored ids of this window's incognito chats still to delete when incognito ends. */
+const incognitoStoredIds = new Set<string>()
 
-export function markIncognitoSession(...ids: (string | null | undefined)[]): void {
+type IncognitoPurger = (storedSessionIds: string[]) => Promise<void>
+
+let incognitoPurger: IncognitoPurger | null = null
+
+export function markIncognitoSession(runtimeId: string | null | undefined, storedId: string | null | undefined): void {
   const next = new Set($incognitoSessionIds.get())
 
-  for (const id of ids) {
+  for (const id of [runtimeId, storedId]) {
     if (id) {
       next.add(id)
     }
   }
 
+  if (storedId) {
+    incognitoStoredIds.add(storedId)
+  }
+
   $incognitoSessionIds.set(next)
+}
+
+/** The session actions register how a chat is deleted (sidebar, tiles, journals and the backend row). */
+export function registerIncognitoPurger(purger: IncognitoPurger): () => void {
+  incognitoPurger = purger
+
+  return () => {
+    if (incognitoPurger === purger) {
+      incognitoPurger = null
+    }
+  }
+}
+
+/** Turn incognito mode off and delete every incognito chat this window created. */
+export async function endIncognito(): Promise<void> {
+  $newChatIncognito.set(false)
+  const storedIds = [...incognitoStoredIds]
+
+  if (!storedIds.length || !incognitoPurger) {
+    return
+  }
+
+  for (const id of storedIds) {
+    incognitoStoredIds.delete(id)
+  }
+
+  await incognitoPurger(storedIds)
 }
 
 export interface ActiveSessionStoredIdRotation {

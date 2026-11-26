@@ -81,8 +81,8 @@ export async function createGatewaySession(
   if (params.incognito === true) {
     // Never dropped like the fields above: a backend that refuses it fails the create, so an
     // incognito draft cannot silently become an ordinary, persisted chat.
+    // The mode stays on: the next new chat is incognito too, until the user turns it off.
     markIncognitoSession(created.session_id, created.stored_session_id)
-    $newChatIncognito.set(false)
   }
 
   return created

@@ -71,9 +71,11 @@ import {
   $newChatWorkspaceTarget,
   $sessions,
   $yoloActive,
+  endIncognito,
   idsShareLineage,
   type NewChatWorkspaceTarget,
   ownerLookupSessionRows,
+  registerIncognitoPurger,
   resolveComposerSessionKey,
   restoreComposerModelSelection,
   rotateFreshDraftKey,
@@ -3219,6 +3221,23 @@ export function useSessionActions({
       updateSessionState
     ]
   )
+
+  // Incognito chats end through the ordinary delete (the owner scrubs an incognito session's rows), when
+  // the user turns incognito mode off or the main window closes, to the tray included.
+  useEffect(() => {
+    const unregister = registerIncognitoPurger(async storedSessionIds => {
+      for (const id of storedSessionIds) {
+        await removeSession(id).catch(() => undefined)
+      }
+    })
+
+    const offWindowClosing = window.hermesDesktop?.onWindowClosing?.(() => void endIncognito())
+
+    return () => {
+      unregister()
+      offWindowClosing?.()
+    }
+  }, [removeSession])
 
   const archiveSession = useCallback(
     async (storedSessionId: string) => {

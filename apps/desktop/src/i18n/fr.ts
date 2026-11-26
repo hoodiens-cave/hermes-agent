@@ -3817,7 +3817,7 @@ export const frOverrides = {
     openDirective: 'Ouvrir',
     queueMessage: "Mettre le message en file d'attente",
     incognito: 'Navigation privée',
-    incognitoHint: 'Discussion privée : sans mémoire, masquée dans la barre latérale, supprimée avec son historique à la fin',
+    incognitoHint: 'Mode navigation privée : les nouvelles discussions sont sans mémoire et absentes de la barre latérale. Le désactiver ou fermer la fenêtre les supprime',
     steer: "Diriger l'exécution en cours",
     redirect: "Rediriger l'exécution en cours",
     stop: 'Arrêter',

@@ -3372,7 +3372,7 @@ export const en: Translations = {
     openDirective: 'Open',
     queueMessage: 'Queue message',
     incognito: 'Incognito',
-    incognitoHint: 'Incognito chat: no memory, hidden from the sidebar, deleted with its transcript when it ends',
+    incognitoHint: 'Incognito mode: new chats use no memory and stay out of the sidebar. Turning it off or closing the window deletes them',
     steer: 'Steer the current run',
     redirect: 'Redirect the current run',
     stop: 'Stop',

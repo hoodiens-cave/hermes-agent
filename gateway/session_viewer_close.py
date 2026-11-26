@@ -214,10 +214,25 @@ def arm_orphan_close(authority, session_id, reason, grace):
         asyncio.get_running_loop(), grace, partial(_fire_orphan_close, authority, session_id, reason))
 
 
+# An incognito session whose last viewer vanished (Desktop window closed or quit, a killed terminal) ends at once:
+# the grace that lets a reloading client reattach would keep its transcript on disk for minutes. A positive
+# delay, since 0 means "never" to ``arm_orphan_close``; it ignores ``orphan_end_grace_s``, even when that is 0.
+INCOGNITO_ORPHAN_GRACE_S = 1.0
+
+
+def _orphan_grace(authority, session_id, *, startup=False):
+    """Blocking: the orphan grace for *session_id*, 0 when it is not an orphan-close candidate."""
+    if not orphan_candidate(authority, session_id):
+        return 0
+    if _incognito(authority_persistence(authority), session_id):
+        return INCOGNITO_ORPHAN_GRACE_S
+    return orphan_close_grace(authority, startup=startup)
+
+
 async def arm_detached_orphan_close(authority, session_id):
     """``session.detach`` with no ``end_reason`` (a killed terminal, a dropped socket) left no viewer."""
     def grace():
-        return orphan_close_grace(authority) if orphan_candidate(authority, session_id) else 0
+        return _orphan_grace(authority, session_id)
     arm_orphan_close(authority, session_id, 'ws_orphan_reap', await asyncio.to_thread(grace))
 
 
@@ -240,8 +255,16 @@ def arm_startup_orphan_closes(authority, session_ids):
 def startup_orphan_delays(authority, session_ids):
     """Blocking config/candidate/idle reads, without touching any live timer or session."""
     grace = orphan_close_grace(authority, startup=True)
-    return {sid: max(grace, STARTUP_IDLE_S - _idle_s(authority, sid))
-            for sid in session_ids if grace and orphan_candidate(authority, sid)}
+    store = authority_persistence(authority)
+    delays = {}
+    for sid in session_ids:
+        if not orphan_candidate(authority, sid):
+            continue
+        if _incognito(store, sid):
+            delays[sid] = INCOGNITO_ORPHAN_GRACE_S  # left open by a stopped owner: deleted on this boot
+        elif grace:
+            delays[sid] = max(grace, STARTUP_IDLE_S - _idle_s(authority, sid))
+    return delays
 
 
 def cancel_orphan_close(authority, session_id):

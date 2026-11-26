@@ -3810,7 +3810,7 @@ export const deOverrides = {
     openDirective: 'Öffnen',
     queueMessage: 'Nachricht einreihen',
     incognito: 'Inkognito',
-    incognitoHint: 'Inkognito-Chat: kein Gedächtnis, nicht in der Seitenleiste, wird beim Beenden samt Verlauf gelöscht',
+    incognitoHint: 'Inkognito-Modus: Neue Chats ohne Gedächtnis und nicht in der Seitenleiste. Ausschalten oder Fenster schließen löscht sie',
     steer: 'Laufenden Lauf steuern',
     redirect: 'Laufenden Lauf umleiten',
     stop: 'Stopp',

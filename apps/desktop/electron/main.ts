@@ -13290,6 +13290,13 @@ function createWindow() {
   mainWindow.on('close', (event: Electron.Event) => {
     schedulePersistWindowState.flush()
 
+    // Closing the window ends its incognito chats, whether the close quits or only hides to the tray
+    // (the tray's handler ran first). A quitting renderer may not finish the deletes; the session owner
+    // ends an incognito session within a second of losing its last viewer anyway.
+    if (!mainWindow.webContents.isDestroyed()) {
+      mainWindow.webContents.send('hermes:window-closing')
+    }
+
     // A prevented close (tray absorb, active-work "Keep Running") leaves the
     // window alive, so the app is not quitting: keep the latch clear so a
     // later close still quits cleanly (#130810).

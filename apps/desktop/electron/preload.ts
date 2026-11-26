@@ -673,6 +673,13 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
 
     return () => ipcRenderer.removeListener('hermes:power-resume', listener)
   },
+  // The main window is closing (to the tray or for good): its incognito chats end.
+  onWindowClosing: callback => {
+    const listener = () => callback()
+    ipcRenderer.on('hermes:window-closing', listener)
+
+    return () => ipcRenderer.removeListener('hermes:window-closing', listener)
+  },
   // AC ↔ battery transitions; renderers slow their backstop polls on battery.
   getOnBattery: () => ipcRenderer.invoke('hermes:power-battery:get'),
   onBatteryChanged: callback => {
