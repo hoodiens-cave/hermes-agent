@@ -928,7 +928,8 @@ def _set_session_context(session_key: str, cwd: str | None = None, *, ui_session
             session_id = getattr(sess.get("agent"), "session_id", None) or session_key
         return set_session_vars(
             session_key=session_key, session_id=session_id, source=source,
-            profile=profile, cwd=resolved, ui_session_id=ui_session_id, cron_session="")
+            profile=profile, cwd=resolved, ui_session_id=ui_session_id, cron_session="",
+            incognito=bool(sess is not None and sess.get("incognito")))
     return []
 
 
@@ -1480,6 +1481,7 @@ def _session_info(agent, session: dict | None = None) -> dict:
         "fast": service_tier in STATIC_TIERS and _fast_tier_applies(agent, model, pending_provider or provider,
                                                                     route_known=not pending_provider, tier=service_tier),
         "yolo": yolo, "approval_mode": approval_mode,
+        "incognito": bool((session or {}).get("incognito") or getattr(agent, "incognito", False)),
         "tools": dict(mirror.get("tools") or {}) if isinstance(mirror.get("tools"), dict) else {},
         "skills": dict(mirror.get("skills") or {}) if isinstance(mirror.get("skills"), dict) else {},
         "cwd": cwd, "branch": git_probe.branch(cwd), "project": _project_info_for_cwd(cwd),

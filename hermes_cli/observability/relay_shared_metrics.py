@@ -1362,8 +1362,18 @@ def _reconcile_store_consent(store: SharedMetricsStore, send_enabled: bool) -> N
             reconcile_send_consent(connection, send_enabled)
 
 
+def _incognito_turn() -> bool:
+    try:
+        from gateway.session_context import bound_session_env
+    except Exception:
+        return False
+    return bound_session_env("HERMES_SESSION_INCOGNITO") == "1"
+
+
 def enabled() -> bool:
     """Return the shared-metrics policy for the active Hermes profile."""
+    if _incognito_turn():
+        return False  # counted nowhere; returns before the opted-out teardown below on purpose
     profile_key = relay_runtime.current_profile_key()
     try:
         config: Any = _raw_config()

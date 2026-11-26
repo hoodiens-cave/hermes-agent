@@ -3809,6 +3809,8 @@ export const deOverrides = {
     startVoice: 'Sprachkonversation starten',
     openDirective: 'Öffnen',
     queueMessage: 'Nachricht einreihen',
+    incognito: 'Inkognito',
+    incognitoHint: 'Inkognito-Chat: kein Gedächtnis, nicht in der Seitenleiste, wird beim Beenden samt Verlauf gelöscht',
     steer: 'Laufenden Lauf steuern',
     redirect: 'Laufenden Lauf umleiten',
     stop: 'Stopp',

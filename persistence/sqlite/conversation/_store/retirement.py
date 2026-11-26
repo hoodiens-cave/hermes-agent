@@ -3,6 +3,7 @@
 
 import json
 import time
+from contextvars import ContextVar
 from persistence.core.errors import AuthorityRefusal
 from persistence.sqlite._state.keys import admission_fingerprint
 from persistence.core.canonical import canonical_json as _json
@@ -30,6 +31,11 @@ def create_conflict(conn, session_id):
 
 _TRANSCRIPT_FIELDS = frozenset({'messages', 'last_reasoning', 'tools', '_turn_user_row'})
 
+# A secure delete (an incognito session's end) also drops the reply an exact retry would replay: nothing the
+# user or the model wrote outlives it. Set by ``SQLiteSessions.delete(secure=True)`` around its transaction.
+SECURE_RETIREMENT: ContextVar[bool] = ContextVar('secure_retirement', default=False)
+_SECURE_RESULT_FIELDS = frozenset({'final_response', 'error', 'failure_reason'})
+
 
 def _compact_result(conn, admission_id):
     """A retired result keeps the exact-retry outcome (final response, flags, usage/accounting)
@@ -42,7 +48,8 @@ def _compact_result(conn, admission_id):
     value = load_result(saved[0])
     result = value.get('result')
     if isinstance(result, dict):
-        value['result'] = {**{k: v for k, v in result.items() if k not in _TRANSCRIPT_FIELDS}, 'messages': []}
+        dropped = _TRANSCRIPT_FIELDS | (_SECURE_RESULT_FIELDS if SECURE_RETIREMENT.get() else frozenset())
+        value['result'] = {**{k: v for k, v in result.items() if k not in dropped}, 'messages': []}
     conn.execute('UPDATE state_meta SET value=? WHERE key=?', (_json(encode_result(value)), RESULT_PREFIX + admission_id))
 
 

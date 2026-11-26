@@ -3915,7 +3915,17 @@ class GatewayRunner(
             session_id=context.session_id or "",
             message_id=str(source.message_id) if source.message_id else "",
             profile=getattr(source, "profile", "") or "",
-            async_delivery=_async_delivery, cron_session="", session_history_delivery=_history_delivery)
+            async_delivery=_async_delivery, cron_session="", session_history_delivery=_history_delivery,
+            incognito=self._incognito_source(source))
+
+    def _incognito_source(self, source) -> bool:
+        """Whether this turn belongs to an incognito local session (its frozen launch policy says so)."""
+        try:
+            from gateway.session_policy import active_policy, policy_for_source
+            policy = active_policy() or policy_for_source(self, source)
+        except Exception:
+            return False
+        return bool(getattr(policy, "incognito", False))
 
     def _clear_session_env(self, tokens: list) -> None:
         """Restore session context variables to their pre-handler values."""

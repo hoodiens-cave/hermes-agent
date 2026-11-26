@@ -274,6 +274,14 @@ def _create_session(rid, params: dict, *, copy_parent_history: bool = False) -> 
     history = _coerce_seed_history(params.get("messages"))
     # Branch: links back so list_sessions_rich keeps it visible and the sidebar nests it.
     parent_session_id = _str_param(params, "parent_session_id") or None
+    incognito = _flag(params, "incognito")
+    if incognito and (copy_parent_history or parent_session_id or history):
+        # A seeded or branched session must persist its seed up front (#93959); incognito never persists.
+        return _err(rid, 4008, "incognito sessions start empty: they cannot be branched or seeded")
+    if incognito:
+        # Outside the server-minted key shape on purpose: session.resume materializes a row for a minted key
+        # nobody holds (crash recovery), which would leave an empty row behind a closed incognito chat.
+        key = f"incognito_{key}"
     if copy_parent_history:
         if not parent_session_id:
             return _err(rid, 4008, "parent_session_id is required when copying parent history")
@@ -325,6 +333,7 @@ def _create_session(rid, params: dict, *, copy_parent_history: bool = False) -> 
             "parent_session_id": parent_session_id, "pending_title": _str_param(params, "title") or None,
             "pending_hidden": _flag(params, "hidden"), "room_plumbing": _flag(params, "room_plumbing"),
             "follow_profile_config": _flag(params, "follow_profile_config"),
+            "incognito": incognito,
             "profile_home": str(profile_home) if profile_home is not None else None,
             "running": False, "session_key": key, "show_reasoning": _load_show_reasoning(), "source": source,
             "slash_worker": None, "tool_progress_mode": _load_tool_progress_mode(), "tool_started_at": {},
@@ -355,7 +364,9 @@ def _create_session(rid, params: dict, *, copy_parent_history: bool = False) -> 
     # The same holds for a seeded session WITHOUT a parent (a client opening a chat with its first turns
     # already written): the transcript exists only in memory, so a restart before the first prompt lost it
     # and the post-create resume 404'd. Persist it up front too; only empty drafts stay lazy.
-    if parent_session_id and history:
+    if incognito:
+        pass  # never a row: not for a seed (refused above), not for a remote project's cwd
+    elif parent_session_id and history:
         _seed_branch_row(_sessions[sid], key, parent_session_id, history, source, profile_home)
     elif history:
         _seed_row(_sessions[sid])
@@ -375,6 +386,7 @@ def _create_session(rid, params: dict, *, copy_parent_history: bool = False) -> 
         **({"messages_omitted": True} if copy_parent_history else {"messages": messages}),
         "info": {**_lazy_info_route(_sessions[sid], override), "tools": {}, "skills": {}, "cwd": cwd, "branch": git_probe.branch(cwd),
                  "project": _project_info_for_cwd(cwd), "lazy": True, "desktop_contract": DESKTOP_BACKEND_CONTRACT,
+                 **({"incognito": True} if incognito else {}),
                  "profile_name": _response_profile_name(profile)}})
 
 

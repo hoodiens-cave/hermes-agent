@@ -13,7 +13,9 @@ import {
   $currentFastMode,
   $currentReasoningEffort,
   $currentServiceTier,
-  getComposerModelSelection
+  $newChatIncognito,
+  getComposerModelSelection,
+  markIncognitoSession
 } from '@/store/session'
 import type { SessionCreateResponse } from '@/types/hermes'
 
@@ -74,7 +76,16 @@ export async function createGatewaySession(
     }
   }
 
-  return create(params)
+  const created = await create(params)
+
+  if (params.incognito === true) {
+    // Never dropped like the fields above: a backend that refuses it fails the create, so an
+    // incognito draft cannot silently become an ordinary, persisted chat.
+    markIncognitoSession(created.session_id, created.stored_session_id)
+    $newChatIncognito.set(false)
+  }
+
+  return created
 }
 
 // `session.create` params from the current profile + sticky-UI model/effort/fast,
@@ -129,9 +140,12 @@ export async function desktopSessionCreateParams(
     await ensureGatewayProfile(profile)
   }
 
+  const incognito = $newChatIncognito.get()
+
   return {
     cols: 96,
     source: 'desktop',
+    ...(incognito ? { incognito: true } : {}),
     ...(cwd && { cwd }),
     // #52589: explicit provenance for the shipped cwd — an inherited app-global
     // workspace must not override the target profile's configured terminal.cwd.

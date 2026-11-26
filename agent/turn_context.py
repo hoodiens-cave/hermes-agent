@@ -1274,6 +1274,8 @@ def build_turn_context(
 
     _preview_text = summarize_user_message_for_log(user_message)
     _msg_preview = _preview_text[:80] + ("..." if len(_preview_text) > 80 else "")
+    if getattr(agent, "incognito", False):
+        _msg_preview = f"<incognito: {len(_preview_text)} chars>"  # agent.log outlives the session
     _turn_fmt = (
         "conversation turn: session=%s model=%s provider=%s platform=%s history=%d msg=%r"
     )

@@ -3798,6 +3798,8 @@ export const esOverrides = {
     startVoice: 'Iniciar conversación de voz',
     openDirective: 'Abrir',
     queueMessage: 'Poner mensaje en cola',
+    incognito: 'Incógnito',
+    incognitoHint: 'Chat de incógnito: sin memoria, oculto en la barra lateral y eliminado con su historial al terminar',
     steer: 'Guiar la ejecución actual',
     redirect: 'Redirigir la ejecución actual',
     stop: 'Detener',

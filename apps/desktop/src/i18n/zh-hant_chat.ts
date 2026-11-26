@@ -31,6 +31,8 @@ export const zhHantChat = {
     startVoice: '開始語音對話',
     openDirective: '開啟',
     queueMessage: '排隊訊息',
+    incognito: '無痕',
+    incognitoHint: '無痕聊天：不使用記憶，不顯示在側邊欄，結束時連同紀錄一併刪除',
     stop: '停止',
     send: '傳送',
     speaking: '說話中',

@@ -213,6 +213,8 @@ class CanonicalSessionInfo(SessionInventoryFields, OpenModel):
     started_at: float | None = None
     last_active_at: float | None = None
     yolo: bool | None = None
+    # An incognito session: hidden, no memory, deleted with its transcript when its last viewer leaves.
+    incognito: bool | None = None
     api_mode: str | None = None
     tool_count: int | None = None
     credential_hint: str | None = None

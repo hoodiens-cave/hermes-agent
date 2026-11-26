@@ -7,10 +7,11 @@ import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { hostHas } from '@/lib/host-capabilities'
-import { Ear, EarOff, iconSize, Layers3, Loader2, Square } from '@/lib/icons'
+import { Ear, EarOff, EyeOff, iconSize, Layers3, Loader2, Square } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { recordAction } from '@/store/desktop-metrics'
 import { $hudMode, closeHud, resetHudLayout } from '@/store/hud'
+import { $activeSessionId, $incognitoSessionIds, $newChatIncognito, $selectedStoredSessionId } from '@/store/session'
 import { $wakeWord, toggleWakeWord } from '@/store/wake-word'
 
 import { ACTIVE_ICON_BTN, GHOST_ICON_BTN, PRIMARY_ICON_BTN } from './control-classes'
@@ -150,6 +151,7 @@ export function ComposerControls({
     >
       {minimal ? null : (
         <>
+          <IncognitoToggle disabled={disabled} />
           {hideModelPill ? null : (
             <>
               <ModelPill compact={compactModelPill} disabled={disabled} model={state.model} />
@@ -447,6 +449,55 @@ function WakeWordButton({ disabled, pausedForVoice = false }: { disabled: boolea
         variant="ghost"
       >
         {wake.listening && !pausedForVoice ? <Ear className={iconSize.sm} /> : <EarOff className={iconSize.sm} />}
+      </Button>
+    </Tip>
+  )
+}
+
+/** Incognito for the chat being drafted (a toggle), or a badge on an incognito chat. An ordinary chat
+ *  that already exists shows nothing: incognito is chosen at creation and never added later. */
+function IncognitoToggle({ disabled }: { disabled: boolean }) {
+  const { t } = useI18n()
+  const c = t.composer
+  const activeId = useStore($activeSessionId)
+  const selectedId = useStore($selectedStoredSessionId)
+  const incognitoIds = useStore($incognitoSessionIds)
+  const pending = useStore($newChatIncognito)
+
+  if ((activeId && incognitoIds.has(activeId)) || (selectedId && incognitoIds.has(selectedId))) {
+    return (
+      <Tip label={c.incognitoHint} placement="control">
+        <span
+          aria-label={c.incognito}
+          className={cn(GHOST_ICON_BTN, ACTIVE_ICON_BTN, 'inline-flex items-center justify-center')}
+          data-testid="composer-incognito-badge"
+          role="status"
+        >
+          <EyeOff className={iconSize.sm} />
+        </span>
+      </Tip>
+    )
+  }
+
+  if (activeId || selectedId) {
+    return null
+  }
+
+  return (
+    <Tip label={c.incognitoHint} placement="control">
+      <Button
+        aria-label={c.incognito}
+        aria-pressed={pending}
+        className={cn(GHOST_ICON_BTN, pending && ACTIVE_ICON_BTN)}
+        data-testid="composer-incognito-toggle"
+        disabled={disabled}
+        onClick={() => $newChatIncognito.set(!pending)}
+        onMouseDown={keepEditorFocus}
+        size="icon"
+        type="button"
+        variant="ghost"
+      >
+        <EyeOff className={iconSize.sm} />
       </Button>
     </Tip>
   )

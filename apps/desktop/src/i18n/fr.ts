@@ -3816,6 +3816,8 @@ export const frOverrides = {
     startVoice: 'Démarrer la conversation vocale',
     openDirective: 'Ouvrir',
     queueMessage: "Mettre le message en file d'attente",
+    incognito: 'Navigation privée',
+    incognitoHint: 'Discussion privée : sans mémoire, masquée dans la barre latérale, supprimée avec son historique à la fin',
     steer: "Diriger l'exécution en cours",
     redirect: "Rediriger l'exécution en cours",
     stop: 'Arrêter',

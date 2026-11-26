@@ -273,6 +273,11 @@ async def write_mutation(authority, ref, params, editor_servers, *, principal_id
             def commit():
                 from gateway.session_ingress_media import native_inputs_root
                 from session_retention import emit_session_deleted
+                secure = operation == 'delete' and _incognito_session(store, ref.session_id)
+                with (store.sessions.secure_deletion() if secure else nullcontext()):
+                    return _commit(emit_session_deleted, native_inputs_root)
+
+            def _commit(emit_session_deleted, native_inputs_root):
                 outcome = store.runtime.mutate(
                     authority.epoch, **fields, live_guard=guard, history=history,
                     prepared=None if prepared is None else PreparedMutation(
@@ -468,3 +473,9 @@ def retire_live_sessions(authority, session_ids, *, require_fence=False):
     release_session_prefill(authority, session_ids)
     if fence_error is not None and require_fence:
         raise AuthorityRefusal('storage_unavailable') from fence_error
+
+
+def _incognito_session(store, session_id):
+    """Deleting an incognito chat (Desktop's delete) scrubs like its close does: no reply text kept."""
+    from gateway.session_viewer_close import _incognito
+    return _incognito(store, session_id)

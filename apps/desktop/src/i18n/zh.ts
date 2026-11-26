@@ -3266,6 +3266,8 @@ export const zhOverrides = {
     startVoice: '开始语音对话',
     openDirective: '打开',
     queueMessage: '排队消息',
+    incognito: '无痕',
+    incognitoHint: '无痕聊天：不使用记忆，不显示在侧边栏，结束时连同记录一起删除',
     steer: '引导当前运行',
     redirect: '重新定向当前运行',
     stop: '停止',

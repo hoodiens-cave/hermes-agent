@@ -34,6 +34,8 @@ class CanonicalCreateParams(ProfileParams):
     reasoning: str | None = None
     max_turns: int | str | None = None
     ignore_rules: bool = False
+    # No memory or review fork; hidden; deleted with its transcript when its last viewer closes it.
+    incognito: bool = False
     yolo: bool = False
     safe_mode: bool = False
     ignore_user_config: bool = False
@@ -134,6 +136,8 @@ class CanonicalSnapshotInfo(SessionInventoryFields):
     started_at: float | None = None
     last_active_at: float | None = None
     yolo: bool | None = None
+    # An incognito session: hidden, no memory, deleted with its transcript when its last viewer leaves.
+    incognito: bool | None = None
     api_mode: str | None = None
     tool_count: int | None = None
     credential_hint: str | None = None

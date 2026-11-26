@@ -1158,6 +1158,25 @@ export const $sessionsLoading = atom(true)
 export const $sessionsLoadError = atom(false)
 export const $activeSessionId = atom<string | null>(null)
 export const $selectedStoredSessionId = atom<string | null>(null)
+/** Incognito (`hermes --incognito`): the next new chat is created hidden, without memory, and deleted with its
+ *  transcript when it ends. A choice for one draft, never written to disk; cleared once the chat is created. */
+export const $newChatIncognito = atom(false)
+/** Runtime and stored ids of this window's incognito chats. They are never listed or resumable, so the ids
+ *  this renderer created are all of them. */
+export const $incognitoSessionIds = atom<ReadonlySet<string>>(new Set())
+
+export function markIncognitoSession(...ids: (string | null | undefined)[]): void {
+  const next = new Set($incognitoSessionIds.get())
+
+  for (const id of ids) {
+    if (id) {
+      next.add(id)
+    }
+  }
+
+  $incognitoSessionIds.set(next)
+}
+
 export interface ActiveSessionStoredIdRotation {
   nextStoredSessionId: string
   previousStoredSessionId: string

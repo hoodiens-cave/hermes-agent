@@ -374,7 +374,7 @@ def register_self(purpose: str, *, project_root: Optional[Path] = None, detail: 
 
         # 10 tokens: enough for `hermes serve --host X --port N --profile P` while bounding
         # pathological argv. Structured detail is canonical; argv is the human-readable fallback.
-        entry.argv = " ".join(_sys.argv[:10])
+        entry.argv = _ledger_argv(_sys.argv)
     except Exception:
         pass
     return _append_entry(entry)
@@ -445,6 +445,16 @@ def _desktop_spawner_identity() -> tuple[Optional[int], Optional[float]]:
         return spawner_pid, float(marker.split(":", 1)[1]) / 1000.0
     except (ValueError, IndexError):
         return spawner_pid, None
+
+
+def _ledger_argv(argv) -> str:
+    """The human-readable argv fallback. An incognito launch (``--incognito`` / HERMES_INCOGNITO) keeps only
+    the program: its ``-q`` text is the user's message, and the ledger outlives the session."""
+    tokens = [str(token) for token in list(argv)[:10]]
+    from utils import is_truthy_value
+    if tokens and is_truthy_value(os.environ.get("HERMES_INCOGNITO")):
+        return f"{tokens[0]} <incognito>"
+    return " ".join(tokens)
 
 
 def _new_entry(
@@ -528,7 +538,7 @@ def register_child(pid: int, purpose: str, *, project_root: Optional[Path] = Non
     try:
         import psutil
 
-        entry.argv = " ".join(psutil.Process(pid).cmdline()[:10])
+        entry.argv = _ledger_argv(psutil.Process(pid).cmdline())
     except Exception:
         pass
     return _append_entry(entry)

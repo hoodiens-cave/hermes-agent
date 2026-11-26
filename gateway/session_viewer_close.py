@@ -303,6 +303,42 @@ async def settle_viewer_close(authority, session_id):
         live.event_stream.release()
     from gateway.session_retirement import retire_closed
     retire_closed(authority, session_id, live, target, idle_stamp)
+    await _purge_if_incognito(authority, session_id)
+
+
+def _incognito(store, session_id):
+    from gateway.session_policy import restore_policy
+    try:
+        return bool(restore_policy(store.bindings.receipt(session_id).policy).incognito)
+    except (AuthorityRefusal, KeyError, TypeError, ValueError):
+        return False
+
+
+def purge_incognito_session(store, session_id):
+    """Delete an ended incognito session with its whole lineage (compression segments, delegate
+    children), then scrub what SQLite keeps after a delete. Returns the removed ids."""
+    from gateway.session_ingress_media import native_inputs_root
+    from session_retention import collect_retired_media, emit_session_deleted
+    removed = store.sessions.delete(session_id, include_compression_chain=True, media_root=str(native_inputs_root()),
+                                    secure=True)
+    if removed:
+        emit_session_deleted(store.scope.profile_dir, removed, reason='incognito', primary=session_id)
+        collect_retired_media(store, store.scope.profile_dir)
+        logger.info('Incognito session %s ended: deleted %d row(s)', session_id, len(removed))
+    return removed
+
+
+async def _purge_if_incognito(authority, session_id):
+    """The last viewer closed an incognito session: it leaves nothing behind (``--incognito`` / Desktop)."""
+    store = authority_persistence(authority)
+    if not await asyncio.to_thread(_incognito, store, session_id):
+        return
+    from gateway.session_runtime_workers import tracked_write
+    try:
+        await tracked_write(authority, partial(purge_incognito_session, store, session_id))
+    except Exception:  # health: allow BLE001 -- the row stays hidden; the failure is logged loudly
+        logger.error('Incognito session %s could not be deleted at close; it stays hidden. Delete it with '
+                     '`hermes sessions delete %s`', session_id, session_id, exc_info=True)
 
 
 async def _resolve_abandoned_unknown(authority, session_id, live, close):

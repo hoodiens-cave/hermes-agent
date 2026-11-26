@@ -2341,6 +2341,8 @@ export const jaOverrides = {
     startVoice: '音声会話を開始',
     openDirective: '開く',
     queueMessage: 'メッセージをキューに入れる',
+    incognito: 'シークレット',
+    incognitoHint: 'シークレットチャット: メモリなし、サイドバーに表示されず、終了時に履歴ごと削除されます',
     redirect: '現在の実行をリダイレクト',
     stop: '停止',
     send: '送信',

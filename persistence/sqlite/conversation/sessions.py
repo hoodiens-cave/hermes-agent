@@ -383,8 +383,28 @@ class SQLiteSessionRepository:
         refuse_guarded: bool = False,
         include_compression_chain: bool = False,
         media_root: str,
+        secure: bool = False,
     ) -> tuple[SessionId, ...]:
         holder = self._store.holder()
+        with (self.secure_deletion() if secure else _no_scope()):
+            removed = self._delete_one(holder, session_id, expected_ids, expected_display, refuse_guarded,
+                                       include_compression_chain, media_root)
+        return _removed(removed)
+
+    @contextmanager
+    def secure_deletion(self) -> Iterator[None]:
+        from ._store.retirement import SECURE_RETIREMENT
+        holder = self._store.holder()
+        _arm_secure_delete(holder)
+        token = SECURE_RETIREMENT.set(True)
+        try:
+            yield
+        finally:
+            SECURE_RETIREMENT.reset(token)
+            _truncate_wal(holder)
+
+    def _delete_one(self, holder, session_id, expected_ids, expected_display, refuse_guarded,
+                    include_compression_chain, media_root):
         with refusals(holder, session_id):
             removed = delete_session(holder,
                 session_id,
@@ -397,7 +417,7 @@ class SQLiteSessionRepository:
                 include_compression_chain=include_compression_chain,
                 media_root=media_root,
             )
-        return _removed(removed)
+        return removed
 
     def delete_many(
         self,
@@ -1072,3 +1092,39 @@ class SQLiteSessionRepository:
 
 
 register_repository("sessions", SQLiteSessionRepository)
+
+
+def _arm_secure_delete(holder: StoreHolder) -> None:
+    """Before a secure delete: SQLite zeroes the content it frees (``secure_delete``, per connection) and each
+    FTS5 index drops a deleted row's terms from its segments instead of recording a tombstone (``secure-delete``,
+    persisted per index; SQLite >= 3.42). Both only make later deletes do more work; reads are unchanged."""
+    import logging
+    from .._schema import _present_fts_tables
+    with holder._lock:
+        if holder._conn is None:
+            holder._reopen_after_close_locked(context="write")
+        holder._conn.execute("PRAGMA secure_delete=ON")
+        for table in _present_fts_tables(holder):
+            try:
+                holder._conn.execute(f"INSERT INTO {table}({table}, rank) VALUES('secure-delete', 1)")
+            except Exception as exc:  # health: allow BLE001 -- an older SQLite keeps tombstones; logged
+                logging.getLogger(__name__).warning("FTS secure-delete unavailable for %s: %s", table, exc)
+
+
+def _truncate_wal(holder: StoreHolder) -> None:
+    """After a secure delete: fold the write-ahead log into the database and truncate it, so the frames that
+    carried the deleted rows' original inserts leave the disk too. Best effort: a reader pinning an old
+    snapshot keeps the log until it lets go, and the next truncating checkpoint removes it."""
+    import logging
+    with holder._lock:
+        if holder._conn is None:
+            return
+        try:
+            holder._conn.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+        except Exception as exc:  # health: allow BLE001 -- best effort, logged
+            logging.getLogger(__name__).debug("wal_checkpoint(TRUNCATE) after a secure delete failed: %s", exc)
+
+
+@contextmanager
+def _no_scope() -> Iterator[None]:
+    yield

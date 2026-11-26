@@ -3371,6 +3371,8 @@ export const en: Translations = {
     startVoice: 'Start voice conversation',
     openDirective: 'Open',
     queueMessage: 'Queue message',
+    incognito: 'Incognito',
+    incognitoHint: 'Incognito chat: no memory, hidden from the sidebar, deleted with its transcript when it ends',
     steer: 'Steer the current run',
     redirect: 'Redirect the current run',
     stop: 'Stop',

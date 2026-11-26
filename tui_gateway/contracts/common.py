@@ -83,6 +83,7 @@ class SessionLiveInfo(OpenModel):
     service_tier: str = ""
     fast: bool = False
     yolo: bool = False
+    incognito: bool = False  # nothing about this session reaches state.db; it ends when it closes
     approval_mode: str = "manual"
     tools: dict[str, list[str]] = Field(default_factory=dict)
     skills: dict[str, list[str]] = Field(default_factory=dict)

@@ -1526,6 +1526,10 @@ def cmd_chat(args):
     # entries and preloaded skills (AIAgent(skip_context_files, skip_memory)).
     if getattr(args, "ignore_rules", False):
         os.environ["HERMES_IGNORE_RULES"] = "1"
+    # --incognito: the session.create launch flag (env_launch_flags), so the classic CLI and the TUI's
+    # gateway both see it.
+    if getattr(args, "incognito", False):
+        os.environ["HERMES_INCOGNITO"] = "1"
     # --source: tag session source for filtering (e.g. 'tool' for integrations)
     if getattr(args, "source", None):
         os.environ["HERMES_SESSION_SOURCE"] = args.source

@@ -201,6 +201,9 @@ def _add_top_level_flags(parser: argparse.ArgumentParser) -> None:
               help="Preload one or more skills for the session (repeat flag or comma-separate)")
     inherited(parser, "--yolo", action="store_true", default=False,
               help="Bypass all dangerous command approval prompts (use at your own risk)")
+    inherited(parser, "--incognito", action="store_true", default=False,
+              help="Incognito chat: no memory, not listed or resumable, and deleted with its transcript when it ends "
+                   "(equivalent to HERMES_INCOGNITO=1)")
     inherited(parser, "--pass-session-id", action="store_true", default=False,
               help="Include the session ID in the agent's system prompt")
     inherited(parser, "--checkpoints", action="store_true", default=False,
@@ -311,6 +314,9 @@ def _build_chat_parser(subparsers) -> argparse.ArgumentParser:
         "Intended for one-shot/eval invocations with a hard ceiling."))
     inherited(chat_parser, "--yolo", action="store_true", default=SUPPRESS,
               help="Bypass all dangerous command approval prompts (use at your own risk)")
+    inherited(chat_parser, "--incognito", action="store_true", default=SUPPRESS,
+              help="Incognito chat: no memory, not listed or resumable, and deleted with its transcript when it ends "
+                   "(equivalent to HERMES_INCOGNITO=1)")
     inherited(chat_parser, "--pass-session-id", action="store_true", default=SUPPRESS,
               help="Include the session ID in the agent's system prompt")
     inherited(chat_parser, "--ignore-user-config", action="store_true", default=SUPPRESS,

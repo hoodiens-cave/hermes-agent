@@ -103,8 +103,18 @@ def _payload_fields(kwargs: dict[str, Any]) -> dict[str, Any]:
         "cwd": cwd,
         # Resolved at fire time: a multiplexed gateway's hook script must know which profile fired it.
         "profile": get_active_profile_name(),
+        # An incognito session's turn: audit/log hooks should keep nothing about it.
+        "incognito": _incognito_turn(),
         "extra": extra,
     }
+
+
+def _incognito_turn() -> bool:
+    try:
+        from gateway.session_context import bound_session_env
+    except Exception:
+        return False
+    return bound_session_env("HERMES_SESSION_INCOGNITO") == "1"
 
 
 class _ToolMatcherMixin:

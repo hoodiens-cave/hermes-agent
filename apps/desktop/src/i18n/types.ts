@@ -2956,6 +2956,8 @@ export interface Translations extends NoticeTranslations {
     startVoice: string
     openDirective: string
     queueMessage: string
+    incognito: string
+    incognitoHint: string
     steer: string
     redirect: string
     stop: string

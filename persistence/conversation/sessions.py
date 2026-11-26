@@ -11,7 +11,7 @@ import json
 import re
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Mapping, Optional, Protocol, Sequence, TypeAlias, runtime_checkable
+from typing import Any, ContextManager, Mapping, Optional, Protocol, Sequence, TypeAlias, runtime_checkable
 
 from ..authority.vocabulary import OwnerRule
 from ..core.errors import Conflict, TransientStoreError
@@ -1036,8 +1036,16 @@ class SessionRepository(Protocol):
         refuse_guarded: bool = False,
         include_compression_chain: bool = False,
         media_root: str,
+        secure: bool = False,
     ) -> tuple[SessionId, ...]:
-        """Delete the session with its local lineage and recursive delegate children, retiring every id and orphaning other children, in one transaction; returns the removed ids (empty: nothing deleted). ``expected_ids`` and ``expected_display`` fence drift (a mismatch deletes nothing); ``refuse_guarded`` raises ``SessionWriteGuarded`` when a target holds a live lease; ``include_compression_chain`` deletes the whole compression chain as ``delete_many`` does. ``media_root`` is the profile's retained media root, resolved by the caller: a retired admission's media, with the hosted documents its prompt names under that root, become retired-media candidates."""
+        """``secure`` (an incognito session's end): the backend also scrubs the deleted content from its files (freed
+        pages, full-text index, write-ahead log) as far as it can, so the transcript is not recoverable from disk.
+        Delete the session with its local lineage and recursive delegate children, retiring every id and orphaning other children, in one transaction; returns the removed ids (empty: nothing deleted). ``expected_ids`` and ``expected_display`` fence drift (a mismatch deletes nothing); ``refuse_guarded`` raises ``SessionWriteGuarded`` when a target holds a live lease; ``include_compression_chain`` deletes the whole compression chain as ``delete_many`` does. ``media_root`` is the profile's retained media root, resolved by the caller: a retired admission's media, with the hosted documents its prompt names under that root, become retired-media candidates."""
+        ...
+
+    def secure_deletion(self) -> ContextManager[None]:
+        """A scope in which every session deletion on this store is a secure one (``delete(secure=True)``):
+        retired receipts keep no reply text, and the backend scrubs freed content as the scope closes."""
         ...
 
     def delete_many(

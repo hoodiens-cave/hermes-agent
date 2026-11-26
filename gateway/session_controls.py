@@ -540,6 +540,10 @@ class AuthorityConnection:
         hidden = params.pop('hidden', False)
         if type(hidden) is not bool:
             raise AuthorityRefusal('invalid_params', field='hidden', detail='must be a boolean')
+        if params.get('incognito') is True:
+            if title:
+                raise AuthorityRefusal('invalid_params', field='title', detail='an incognito session has no title')
+            hidden = True  # never in a listing; deleted with its transcript when its last viewer closes it
         ref = title and resolve_titled_session(self.authority, self.actor, title, missing_ok=True)
         if (not ref and title == 'Bot Chat'
                 and not any(params.get(name) is True for name in BYPASS_FIELDS)

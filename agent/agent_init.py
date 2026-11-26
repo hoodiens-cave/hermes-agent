@@ -2077,7 +2077,7 @@ def init_agent(
     checkpoint_max_file_size_mb: int = 10, pass_session_id: bool = False,
     requested_provider: str | None = None, capabilities: Optional[dict[str, bool]] = None, cwd: Optional[str] = None,
     side_agent: bool = False, memory_manager=None, memory_agent_context: str | None = None,
-    tool_result_metadata_callback: Optional[Callable[..., dict]] = None,
+    tool_result_metadata_callback: Optional[Callable[..., dict]] = None, incognito: bool = False,
 ):
     from agent.safe_worker_policy import safe_worker_enabled
 
@@ -2086,6 +2086,15 @@ def init_agent(
         load_soul_identity = False
         prefill_messages = []
         fallback_model = {}
+    if incognito:
+        # Incognito: no memory provider or memory tool (nothing recalled from or written to MEMORY.md/USER.md),
+        # no end-of-turn review fork (it would curate memory/skills from this conversation), no message text in
+        # agent.log. The caller decides the store: the TUI gateway passes none (nothing is ever written); the
+        # session owner keeps its own and deletes the session when it closes.
+        skip_memory = skip_background_review = True
+        disabled_toolsets = sorted({*(disabled_toolsets or []), "memory"})
+        if enabled_toolsets:
+            enabled_toolsets = [t for t in enabled_toolsets if t != "memory"]
     _install_safe_stdio()
 
     _params = locals()
@@ -2194,6 +2203,11 @@ def init_agent(
     _clamp_compressor_to_ollama_num_ctx(agent)
     _emit_compression_summary(agent, cs)
     _snapshot_primary_runtime(agent)
+    agent.incognito = bool(incognito)
+    if agent.incognito and session_db is None:
+        # Store-less incognito: the persistence-isolation switch every writer already honours (background-review
+        # forks use it); it also stops the lazy recall store from opening state.db and re-arming the flush.
+        agent._persist_disabled = True
 
 
 __all__ = ["init_agent"]

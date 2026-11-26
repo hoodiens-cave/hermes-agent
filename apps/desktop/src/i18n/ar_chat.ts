@@ -15,6 +15,8 @@ export const arChat = {
     startVoice: 'بدء الصوت',
     openDirective: 'فتح',
     queueMessage: 'إضافة الرسالة للطابور',
+    incognito: 'التصفح المتخفي',
+    incognitoHint: 'محادثة متخفية: بلا ذاكرة، مخفية من الشريط الجانبي، وتُحذف مع سجلها عند انتهائها',
     steer: 'توجيه',
     stop: 'إيقاف',
     send: 'إرسال',
