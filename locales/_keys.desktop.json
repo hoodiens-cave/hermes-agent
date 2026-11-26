@@ -1036,6 +1036,8 @@
     "composer.hotkeyDescs.keybinds.openPanel",
     "composer.hotkeys",
     "composer.images",
+    "composer.incognito",
+    "composer.incognitoHint",
     "composer.listening",
     "composer.lookupLoading",
     "composer.lookupNoMatches",
