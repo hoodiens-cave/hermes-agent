@@ -1097,6 +1097,8 @@
 "composer.hotkeyDescs.keybinds.openPanel": "모든 키보드 단축키"
 "composer.hotkeys": "단축키"
 "composer.images": "이미지…"
+"composer.incognito": "시크릿"
+"composer.incognitoHint": "시크릿 모드: 새 채팅은 메모리를 쓰지 않고 사이드바에도 나타나지 않습니다. 모드를 끄거나 창을 닫으면 삭제됩니다"
 "composer.link": "링크"
 "composer.listening": "듣는 중"
 "composer.lookupLoading": "찾는 중…"
