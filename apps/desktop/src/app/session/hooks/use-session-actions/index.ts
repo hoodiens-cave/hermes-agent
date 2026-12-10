@@ -248,6 +248,9 @@ import {
 // How long we keep creatingSessionRef after create/fork navigate before giving up
 // if the router never lands on the pending stored id (stuck navigate / lost race).
 const CREATE_GUARD_RELEASE_MS = 3_000
+// How long ending incognito waits for a stopped turn to settle before deleting its chat.
+const INCOGNITO_SETTLE_MS = 15_000
+const INCOGNITO_SETTLE_POLL_MS = 250
 
 export function useSessionActions({
   activeSessionId,
@@ -2958,8 +2961,9 @@ export function useSessionActions({
     [copy, forkBranch]
   )
 
-  const removeSession = useCallback(
-    async (storedSessionId: string, ownerRow?: SessionInfo) => {
+  // Resolves whether the row is gone; the incognito end keeps a refused chat for a later try.
+  const removeSessionOutcome = useCallback(
+    async (storedSessionId: string, ownerRow?: SessionInfo): Promise<boolean> => {
       clearNotificationsForDeletion()
       const deletion = sessionDeletionPolicy()
 
@@ -2988,7 +2992,7 @@ export function useSessionActions({
       ) {
         notifyError(new Error('Session ownership could not be resolved'), copy.deleteFailed)
 
-        return
+        return false
       }
 
       const removedOwner = deletion.route(removed, profile)
@@ -3091,6 +3095,8 @@ export function useSessionActions({
           runtimeByStoredId: runtimeIdByStoredSessionIdRef.current,
           statesByRuntimeId: sessionStateByRuntimeIdRef.current
         })
+
+        return true
       } catch (err) {
         const stored = removal.rollback()
 
@@ -3116,6 +3122,8 @@ export function useSessionActions({
         }
 
         notifyError(err, copy.deleteFailed)
+
+        return false
       } finally {
         // Release the tombstone to the normal projects.tree prune now the RPC has
         // settled (kept on success — the backend has deleted it; cleared on the
@@ -3137,13 +3145,41 @@ export function useSessionActions({
     ]
   )
 
+  const removeSession = useCallback(
+    async (storedSessionId: string, ownerRow?: SessionInfo): Promise<void> => {
+      await removeSessionOutcome(storedSessionId, ownerRow)
+    },
+    [removeSessionOutcome]
+  )
+
   // Incognito chats end through the ordinary delete (the owner scrubs an incognito session's rows), when
-  // the user turns incognito mode off or the main window closes, to the tray included.
+  // the user turns incognito mode off or the main window closes, to the tray included. The owner
+  // refuses to delete a session whose turn still runs (`session_busy`), so a running turn is stopped
+  // first, by its own runtime id: the delete path's own stop only knows the selected or mapped runtime.
   useEffect(() => {
-    const unregister = registerIncognitoPurger(async storedSessionIds => {
-      for (const id of storedSessionIds) {
-        await removeSession(id).catch(() => undefined)
+    const unregister = registerIncognitoPurger(async chats => {
+      const kept: string[] = []
+
+      for (const { storedId, runtimeId } of chats) {
+        if (runtimeId && sessionStateByRuntimeIdRef.current.get(runtimeId)?.busy) {
+          const owner = await resolveSessionProfile(storedId).catch(() => undefined)
+
+          await requestForSessionProfile(owner, requestGateway, 'session.interrupt', { session_id: runtimeId }).catch(
+            () => undefined
+          )
+
+          for (let waited = 0; waited < INCOGNITO_SETTLE_MS && sessionStateByRuntimeIdRef.current.get(runtimeId)?.busy; ) {
+            await new Promise(resolve => setTimeout(resolve, INCOGNITO_SETTLE_POLL_MS))
+            waited += INCOGNITO_SETTLE_POLL_MS
+          }
+        }
+
+        if (!(await removeSessionOutcome(storedId).catch(() => false))) {
+          kept.push(storedId)
+        }
       }
+
+      return kept
     })
 
     const offWindowClosing = window.hermesDesktop?.onWindowClosing?.(() => void endIncognito())
@@ -3152,7 +3188,7 @@ export function useSessionActions({
       unregister()
       offWindowClosing?.()
     }
-  }, [removeSession])
+  }, [removeSessionOutcome, requestGateway, sessionStateByRuntimeIdRef])
 
   const archiveSession = useCallback(
     async (storedSessionId: string, ownerRow?: SessionInfo) => {

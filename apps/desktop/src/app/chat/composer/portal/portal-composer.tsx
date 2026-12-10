@@ -9,6 +9,7 @@ import { $interfaceMode } from '@/store/interface-mode'
 
 import { AttachmentList } from '../attachments'
 import { COMPOSER_AREAS } from '../contrib'
+import { IncognitoToggle } from '../controls'
 import { ModelPill } from '../model-pill'
 import { ReasoningPill } from '../reasoning-pill'
 import { type ComposerScope, useComposerScope } from '../scope'
@@ -199,6 +200,7 @@ export function PortalComposer(props: PortalComposerProps) {
       </div>
       {!dictating && (
         <div className="portal-composer-tools" data-slot="composer-tools">
+          <IncognitoToggle disabled={Boolean(disabled)} />
           {!hideModelPill && (
             <div className="portal-composer-model" data-slot="portal-composer-model-slot">
               <ModelPill disabled={disabled} model={model} />

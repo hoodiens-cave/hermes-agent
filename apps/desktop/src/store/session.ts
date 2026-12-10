@@ -1175,10 +1175,18 @@ export const $newChatIncognito = atom(false)
 /** Runtime and stored ids of this window's incognito chats (badge lookups). They are never listed or
  *  resumable, so the ids this renderer created are all of them. */
 export const $incognitoSessionIds = atom<ReadonlySet<string>>(new Set())
-/** Stored ids of this window's incognito chats still to delete when incognito ends. */
-const incognitoStoredIds = new Set<string>()
+/** An incognito chat this window created and has yet to delete. */
+export interface IncognitoChat {
+  storedId: string
+  /** The live runtime, so a turn still running can be stopped before its row is deleted. */
+  runtimeId: string | null
+}
 
-type IncognitoPurger = (storedSessionIds: string[]) => Promise<void>
+/** This window's incognito chats still to delete when incognito ends, by stored id. */
+const incognitoChats = new Map<string, IncognitoChat>()
+
+/** Deletes the chats and resolves to the stored ids it could not delete (kept for the next end). */
+type IncognitoPurger = (chats: IncognitoChat[]) => Promise<string[]>
 
 let incognitoPurger: IncognitoPurger | null = null
 
@@ -1192,7 +1200,7 @@ export function markIncognitoSession(runtimeId: string | null | undefined, store
   }
 
   if (storedId) {
-    incognitoStoredIds.add(storedId)
+    incognitoChats.set(storedId, { storedId, runtimeId: runtimeId || null })
   }
 
   $incognitoSessionIds.set(next)
@@ -1212,17 +1220,22 @@ export function registerIncognitoPurger(purger: IncognitoPurger): () => void {
 /** Turn incognito mode off and delete every incognito chat this window created. */
 export async function endIncognito(): Promise<void> {
   $newChatIncognito.set(false)
-  const storedIds = [...incognitoStoredIds]
+  const chats = [...incognitoChats.values()]
 
-  if (!storedIds.length || !incognitoPurger) {
+  if (!chats.length || !incognitoPurger) {
     return
   }
 
-  for (const id of storedIds) {
-    incognitoStoredIds.delete(id)
-  }
+  incognitoChats.clear()
+  const kept = await incognitoPurger(chats)
 
-  await incognitoPurger(storedIds)
+  // A chat whose delete was refused (its turn would not settle) is tried again at the next end,
+  // the window closing included; the owner also deletes it once its last viewer closes.
+  for (const chat of chats) {
+    if (kept.includes(chat.storedId) && !incognitoChats.has(chat.storedId)) {
+      incognitoChats.set(chat.storedId, chat)
+    }
+  }
 }
 
 export interface ActiveSessionStoredIdRotation {

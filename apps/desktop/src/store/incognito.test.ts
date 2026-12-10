@@ -4,6 +4,7 @@ import {
   $incognitoSessionIds,
   $newChatIncognito,
   endIncognito,
+  type IncognitoChat,
   markIncognitoSession,
   registerIncognitoPurger
 } from '@/store/session'
@@ -16,8 +17,8 @@ describe('incognito mode', () => {
     $incognitoSessionIds.set(new Set())
   })
 
-  it('turning it off deletes every incognito chat by stored id, once', async () => {
-    const purge = vi.fn(async (_ids: string[]) => undefined)
+  it('turning it off deletes every incognito chat, once, with the runtime to stop', async () => {
+    const purge = vi.fn(async (_chats: IncognitoChat[]): Promise<string[]> => [])
     const unregister = registerIncognitoPurger(purge)
 
     $newChatIncognito.set(true)
@@ -28,7 +29,10 @@ describe('incognito mode', () => {
     await endIncognito()
     expect($newChatIncognito.get()).toBe(false)
     expect(purge).toHaveBeenCalledTimes(1)
-    expect(purge.mock.calls[0][0].sort()).toEqual(['stored-1', 'stored-2'])
+    expect(purge.mock.calls[0][0]).toEqual([
+      { storedId: 'stored-1', runtimeId: 'rt-1' },
+      { storedId: 'stored-2', runtimeId: 'rt-2' }
+    ])
 
     await endIncognito()
     expect(purge).toHaveBeenCalledTimes(1)
@@ -36,13 +40,31 @@ describe('incognito mode', () => {
   })
 
   it('turns the mode off even with no chat to delete', async () => {
-    const purge = vi.fn(async (_ids: string[]) => undefined)
+    const purge = vi.fn(async (_chats: IncognitoChat[]): Promise<string[]> => [])
     const unregister = registerIncognitoPurger(purge)
 
     $newChatIncognito.set(true)
     await endIncognito()
     expect($newChatIncognito.get()).toBe(false)
     expect(purge).not.toHaveBeenCalled()
+    unregister()
+  })
+
+  it('keeps a chat whose delete was refused for the next end', async () => {
+    const purge = vi
+      .fn(async (_chats: IncognitoChat[]): Promise<string[]> => [])
+      .mockResolvedValueOnce(['stored-busy'])
+    const unregister = registerIncognitoPurger(purge)
+
+    markIncognitoSession('rt-busy', 'stored-busy')
+    markIncognitoSession('rt-done', 'stored-done')
+    await endIncognito()
+    await endIncognito()
+    expect(purge).toHaveBeenCalledTimes(2)
+    expect(purge.mock.calls[1][0]).toEqual([{ storedId: 'stored-busy', runtimeId: 'rt-busy' }])
+
+    await endIncognito()
+    expect(purge).toHaveBeenCalledTimes(2)
     unregister()
   })
 })

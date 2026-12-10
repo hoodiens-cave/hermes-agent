@@ -19,6 +19,7 @@ import {
   $selectedStoredSessionId,
   endIncognito
 } from '@/store/session'
+import { $draftSessionIds } from '@/store/session-states'
 import { $signUpRequired } from '@/store/visitor-access'
 import { $wakeWord, toggleWakeWord } from '@/store/wake-word'
 
@@ -606,15 +607,18 @@ function WakeWordButton({ disabled, pausedForVoice = false }: { disabled: boolea
 /** The incognito mode switch. On, every new chat is incognito; off (or closing the window) deletes this
  *  window's incognito chats. Shown on a draft, on an incognito chat, and anywhere while the mode is on; an
  *  ordinary chat with the mode off shows nothing, since incognito is chosen when a chat is created. */
-function IncognitoToggle({ disabled }: { disabled: boolean }) {
+export function IncognitoToggle({ disabled }: { disabled: boolean }) {
   const { t } = useI18n()
   const c = t.composer
   const activeId = useStore($activeSessionId)
   const selectedId = useStore($selectedStoredSessionId)
   const incognitoIds = useStore($incognitoSessionIds)
   const modeOn = useStore($newChatIncognito)
+  const draftIds = useStore($draftSessionIds)
   const inIncognitoChat = Boolean((activeId && incognitoIds.has(activeId)) || (selectedId && incognitoIds.has(selectedId)))
-  const inOrdinaryChat = Boolean(activeId || selectedId) && !inIncognitoChat
+  // A new chat now gets an id before its first send; it is still a draft, so incognito can apply to it.
+  const inDraft = Boolean((activeId && draftIds.includes(activeId)) || (selectedId && draftIds.includes(selectedId)))
+  const inOrdinaryChat = Boolean(activeId || selectedId) && !inIncognitoChat && !inDraft
   const pressed = modeOn || inIncognitoChat
 
   if (inOrdinaryChat && !modeOn) {
