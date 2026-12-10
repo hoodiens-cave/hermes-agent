@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 const copy = {
@@ -283,10 +283,42 @@ const copy = {
   }
 } satisfies Record<BundledLocale, Record<string, string>>
 
-export const agentSettingsCopy = (locale: string) => (isBundledLocale(locale) ? copy[locale] : copy.en)
+export const agentSettingsCopy = (locale: string) => (isKoreanLocale(locale) ? KO : isBundledLocale(locale) ? copy[locale] : copy.en)
 
 export function useAgentSettingsCopy() {
   const { locale } = useI18n()
 
   return agentSettingsCopy(locale)
+}
+
+const KO: typeof copy.en = {
+  back: '채팅으로 돌아가기',
+  overview: '개요',
+  history: '기록',
+  openChat: '에이전트와 채팅',
+  behavior: '동작',
+  instructions: '지침',
+  channels: '채널',
+  viewHistory: '기록에서 모두 보기',
+  capabilities: '기능',
+  tools: '도구',
+  skills: '스킬',
+  connectors: '커넥터와 MCP',
+  memory: '메모리',
+  provider: '공급자',
+  connections: '연결',
+  voice: '음성',
+  model: '모델',
+  primary: '기본',
+  fallbacks: '대체',
+  approvals: '접근 권한',
+  approvalMode: '승인 모드',
+  recent: '최근 활동',
+  openAgent: '에이전트 열기',
+  openAgentDescription: '이 에이전트를 열어 개요를 보고 설정을 바꿉니다.',
+  unavailable: '사용할 수 없음',
+  retry: '다시 시도',
+  configured: '설정됨',
+  connected: '연결됨',
+  disconnected: '연결 끊김'
 }

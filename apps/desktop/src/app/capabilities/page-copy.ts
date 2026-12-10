@@ -1,4 +1,4 @@
-import { type BundledLocale, isBundledLocale, useI18n } from '@/i18n'
+import { type BundledLocale, isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 
 /** The redesigned Capabilities heading's description (Figma 919:9095). */
 // What the page is, then the hand-off to one agent's switches: the sentence is split around the
@@ -57,7 +57,13 @@ export interface CapabilitiesPageCopy {
 
 export function useCapabilitiesPageCopy(managedHere = false): CapabilitiesPageCopy {
   const { locale } = useI18n()
-  const [what, before, after] = DESCRIPTION[isBundledLocale(locale) ? locale : 'en']
+  const [what, before, after] = (isKoreanLocale(locale) ? KO_DESCRIPTION : DESCRIPTION[isBundledLocale(locale) ? locale : 'en'])
 
   return managedHere ? { what } : { what, beforeAgentSettings: before, afterAgentSettings: after }
 }
+
+const KO_DESCRIPTION = [
+  'Hermes가 쓸 수 있는 모든 것: 무엇이 있고, 무엇이 허용되고, 무엇에 로그인되어 있는지.',
+  ' 에이전트 하나에서만 켜거나 끄려면 ',
+  '을(를) 여세요.'
+] as const

@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 import type { FirstTimeSplashPlace } from '@/store/first-time-splash'
 import type { PortalAccent } from '@/store/portal-accent'
@@ -1602,9 +1602,172 @@ const ar: FirstTimeCopy = {
 const COPY: Record<BundledLocale, FirstTimeCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function firstTimeCopy(locale: string): FirstTimeCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en']
 }
 
 export function useFirstTimeCopy(): FirstTimeCopy {
   return firstTimeCopy(useI18n().locale)
+}
+
+const KO: FirstTimeCopy = {
+  splash: {
+    eyebrow: 'Hermes Agent',
+    title: 'Hermes에 오신 것을 환영합니다',
+    subtitle: '작업을 맡겨 보세요. 일하는 방식을 익히고, 자리를 비운 동안에도 계속 진행합니다.',
+    listLabel: 'Hermes가 하는 일',
+    placeNames: { connections: '연결' },
+    lines: {
+      chats: {
+        line: '묻기만 하지 말고 맡기세요.',
+        example: '예: “가장 큰 경쟁사 5곳을 조사하고 가격을 비교한 뒤 출처를 밝혀 줘”'
+      },
+      agents: {
+        line: '전문가 팀. 각자 시간이 갈수록 더 똑똑해집니다.',
+        example: '예: 내 업계를 잘 아는 리서치 에이전트'
+      },
+      routines: {
+        line: '한 번 설정하면 Hermes가 계속 확인합니다.',
+        example: '예: 2인석 예약 자리, 품절된 상품의 재입고'
+      },
+      connections: {
+        line: '매일 쓰는 앱을 연결하세요.',
+        example: '예: “gmail을 확인하고, 회의를 캘린더에 추가하고, 메모를 slack에 올리고, Linear에 작업을 만들어 줘”'
+      }
+    },
+    style: {
+      title: '스타일 선택',
+      line: '테마와 Hermes 아트워크를 고르세요.',
+      action: '나만의 스타일로'
+    },
+    theme: {
+      eyebrow: '나의 Hermes',
+      title: '나만의 스타일로',
+      subtitle: '작업을 맡겨 보세요. 일하는 방식을 익히고, 자리를 비운 동안에도 계속 진행합니다.',
+      back: '뒤로',
+      color: '색상',
+      colors: {
+        blue: '파랑',
+        violet: '보라',
+        pink: '분홍',
+        red: '빨강',
+        orange: '주황',
+        yellow: '노랑',
+        green: '초록',
+        cyan: '청록'
+      },
+      artwork: {
+        title: '아름답게 꾸미기',
+        selected: '선택됨',
+        names: {
+          ascend: 'Ascend',
+          cathedral: 'Cathedral',
+          forest: 'Forest',
+          angel: 'Angel',
+          sword: 'Sword',
+          throne: 'Throne',
+          lattice: 'Lattice',
+          wing: 'Wing',
+          karborn: 'Karborn',
+          vanilla: 'Vanilla'
+        }
+      }
+    },
+    ready: '시작할 준비가 되셨나요?',
+    footnote: '탐색 영역 아무 곳이나 클릭하면 닫힙니다. 알림에서 다시 찾을 수 있습니다.',
+    signUp: '가입하기',
+    lookAround: '둘러보기',
+    start: '시작하기',
+    webApp: {
+      title: 'Hermes는 브라우저에서도 동작합니다',
+      body: '어떤 브라우저에서든, 휴대폰에서도 클라우드 머신의 에이전트를 열 수 있습니다.',
+      open: '브라우저에서 열기',
+      dismiss: '닫기'
+    }
+  },
+  tray: {
+    signUp: {
+      title: '시작할 준비가 되셨나요?',
+      description: '나만의 Hermes를 1분 정도면 설정할 수 있습니다.',
+      action: '가입하고 시작하기'
+    },
+    meet: {
+      title: 'Hermes 알아보기',
+      description: '에이전트가 할 수 있는 일을 확인하세요.',
+      action: '열기'
+    },
+    checkIn: {
+      title: 'Hermes, 지금까지 어떠셨나요?',
+      description: '잘 되는 일은 이어 가고, 새로운 것도 시도해 보세요.',
+      action: '열기'
+    }
+  },
+  landing: {
+    title: 'Hermes Agent에 오신 것을 환영합니다',
+    titlePortal: 'Hermes Portal에 오신 것을 환영합니다',
+    signUp: '가입하고 시작하기',
+    placeholderIdeas: 'Hermes에게 작업 맡기기',
+    placeholderRetired: '에이전트에게 작업 맡기기',
+    back: '다시 오셨네요.',
+    subtitleRetired: '에이전트에게 어떤 작업을 맡길까요?',
+    awayTitle: '다시 만나서 반갑습니다.',
+    awayLine: '채팅과 라이브러리는 필요할 때 언제든 여기 있습니다.'
+  },
+  account: {
+    title: '계정 만들기',
+    body: '200개 이상의 최신 모델과 내장 도구를 사용하세요.'
+  },
+  held: {
+    you: '나',
+    hermes: 'Hermes',
+    justNow: '방금',
+    title: '할 수 있습니다',
+    body: '가입하면 바로 시작하겠습니다. 나만의 에이전트가 1분 정도면 준비됩니다.',
+    signUp: '가입하고 시작하기'
+  },
+  recovery: {
+    eyebrow: '로그인 / 복구',
+    title: '다시 로그인해 보세요',
+    subtitleHeld: '완료하기 전에 로그인 창이 닫혔습니다. 요청은 그대로 저장되어 있습니다.',
+    subtitle: '완료하기 전에 로그인 창이 닫혔습니다.',
+    listLabel: '로그인 진행 상황',
+    account: '내 계정',
+    accountLine: 'Hermes와 Nous를 하나의 계정으로',
+    unverified: '미인증',
+    request: '내 요청',
+    saved: '저장됨',
+    opening: 'Hermes 여는 중',
+    openingLine: '잠시만 기다려 주세요',
+    waiting: '대기 중',
+    tryAgain: '다시 시도',
+    otherEmail: '다른 이메일 사용',
+    expired: '이메일 링크가 만료되었나요?',
+    requestNew: '새 링크를 요청하세요.'
+  },
+  checkIn: {
+    eyebrow: '재방문 / 확인',
+    title: 'Hermes, 지금까지 어떠셨나요?',
+    subtitle: '잘 되는 일은 이어 가고, 새로운 것도 시도해 보세요.',
+    listLabel: '시도해 볼 것',
+    video: '동영상을 페이지로 만들기',
+    videoLine: '배운 것을 저장하는 유용한 방법',
+    weekly: '매주 소식 받기',
+    weeklyLine: '루틴이 주제를 대신 추적하게 하기',
+    tour: '다시 둘러보기',
+    tourLine: '제품 소개를 다시 열기',
+    try: '시도',
+    open: '열기',
+    goingWell: '잘 되고 있음',
+    couldBeBetter: '개선이 필요함',
+    dismiss: '닫기'
+  },
+  developerView: {
+    eyebrow: '상황별 제안 / 코드 감지됨',
+    title: '개발자 보기를 사용할까요?',
+    body: '에이전트가 작업하는 모습을 확인하세요. 사용하는 터미널, 파일, 변경 사항을 대화 옆에 보여 줍니다.',
+    preview: '작업 과정을 실시간으로 보기',
+    previewLine: '대화 옆에 터미널, 파일, 변경 사항 표시',
+    turnOn: '개발자 보기 켜기',
+    notNow: '나중에',
+    settingsNote: '설정에서 언제든 변경할 수 있습니다.'
+  }
 }

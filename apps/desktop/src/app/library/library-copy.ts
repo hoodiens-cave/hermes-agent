@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 import type { ArtifactFilter } from '../artifacts/artifact-utils'
@@ -413,9 +413,48 @@ const ar: LibraryCopy = {
 const COPY: Record<BundledLocale, LibraryCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function libraryCopy(locale: string): LibraryCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
 }
 
 export function useLibraryCopy(): LibraryCopy {
   return libraryCopy(useI18n().locale)
+}
+
+const KO: LibraryCopy = {
+  summary: (items, time) => `항목 ${items}개${time ? ` · ${time} 업데이트` : ''}`,
+  tabs: { all: '전체', image: '이미지', file: '파일', link: '링크' },
+  search: { all: '라이브러리 검색', image: '이미지 검색', file: '파일 검색', link: '링크 검색' },
+  refresh: '새로 고침',
+  refreshing: '새로 고치는 중',
+  viewAll: '모두 보기',
+  columns: { name: '이름', location: '위치', path: '경로', url: 'URL', chat: '채팅' },
+  range: (start, end, total, tab) =>
+    `${{ all: '항목', image: '이미지', file: '파일', link: '링크' }[tab]} ${total}개 중 ${start}–${end}`,
+  pages: '페이지',
+  page: page => `${page}페이지`,
+  previousPage: '이전 페이지',
+  nextPage: '다음 페이지',
+  position: (index, total) => `${total}개 중 ${index}번째`,
+  previousImage: '이전 이미지',
+  nextImage: '다음 이미지',
+  meta: { chat: '채팅', created: '만든 날짜', path: '경로' },
+  copyPath: '경로 복사',
+  download: '다운로드',
+  openChat: '채팅 열기',
+  close: '닫기',
+  zoomIn: '확대',
+  zoomOut: '축소',
+  fit: '맞춤',
+  enlarge: '원본 크기로 열기',
+  imageSource: (type, chat, when) => `${type} · “${chat}”에서 · ${when}`,
+  thumbnails: '이미지',
+  emptyTitle: '아직 아무것도 없습니다',
+  emptyDescription: '최근 채팅의 이미지, 파일, 링크가 여기에 나타납니다.',
+  noMatchesTitle: '일치하는 항목 없음',
+  noMatchesDescription: query => `“${query}”에 맞는 항목이 없습니다.`,
+  errorTitle: '라이브러리를 불러오지 못했습니다',
+  errorDescription: '채팅을 확인하지 못했습니다. 이전에 찾은 항목은 그대로 있습니다.',
+  retry: '다시 시도',
+  loading: '라이브러리 불러오는 중',
+  imageUnavailable: '이미지를 볼 수 없음'
 }

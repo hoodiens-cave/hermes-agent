@@ -1,4 +1,4 @@
-import { type BundledLocale, isBundledLocale } from '@/i18n'
+import { type BundledLocale, isBundledLocale, isKoreanLocale } from '@/i18n'
 
 /** Destination names of the redesigned global Settings rail (Figma 856:1834). Classic keeps its own. */
 export interface RedesignNavigationCopy {
@@ -96,5 +96,15 @@ const COPY: Record<BundledLocale, RedesignNavigationCopy> = {
 }
 
 export function redesignNavigationCopy(locale: string): RedesignNavigationCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
+}
+
+const KO: RedesignNavigationCopy = {
+  accountPlan: '계정과 요금제',
+  models: '모델',
+  gateways: '머신',
+  sessions: '채팅과 기록',
+  about: '정보와 업데이트',
+  agentSettings: '에이전트 설정',
+  agentSettingsDescription: '에이전트별 모델, 안전, 메모리 등'
 }

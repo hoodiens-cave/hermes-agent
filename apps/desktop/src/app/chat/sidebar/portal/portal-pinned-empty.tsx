@@ -1,5 +1,5 @@
 import { Codicon } from '@/components/ui/codicon'
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 const copy = {
@@ -18,7 +18,7 @@ const copy = {
  *  down at rest, so this hint comes out with its drop target and goes away with it. */
 export function PortalPinnedEmpty() {
   const { locale } = useI18n()
-  const [title, hint] = copy[isBundledLocale(locale) ? locale : 'en']
+  const [title, hint] = (isKoreanLocale(locale) ? KO : copy[isBundledLocale(locale) ? locale : 'en'])
 
   return (
     <div className="portal-pinned-empty" data-slot="pinned-empty">
@@ -27,3 +27,5 @@ export function PortalPinnedEmpty() {
     </div>
   )
 }
+
+const KO: (typeof copy)['en'] = ['자주 쓰는 채팅을 고정하세요.', '채팅을 여기로 끌어 놓으면 고정됩니다.']

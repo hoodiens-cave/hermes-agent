@@ -1,4 +1,4 @@
-import { type BundledLocale, isBundledLocale } from '@/i18n'
+import { type BundledLocale, isBundledLocale, isKoreanLocale } from '@/i18n'
 
 interface AppearanceOverviewCopy {
   intro: string
@@ -119,5 +119,19 @@ const COPY: Record<BundledLocale, AppearanceOverviewCopy> = {
 }
 
 export function appearanceOverviewCopy(locale: string): AppearanceOverviewCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
+}
+
+const KO: AppearanceOverviewCopy = {
+  intro: 'Hermes의 모양을 고릅니다. 기본 항목은 아래에 있고, 나머지는 고급에 있습니다.',
+  reading: '읽기와 표시',
+  size: '글자 크기',
+  sizeDescription: '채팅 글자와 입력창의 크기를 조절합니다.',
+  defaultBadge: '기본값',
+  languageDescription: '인터페이스 언어입니다. 채팅은 사용자가 쓰는 언어 그대로 진행됩니다.',
+  tips: '팁과 둘러보기',
+  tipsDescription: '앱을 익히는 동안 가끔 도움말을 보여 줍니다. 30일 후 꺼집니다.',
+  artwork: '배경 그림',
+  artworkDescription: '앱 뒤에 그림을 그립니다. 끄면 무늬만 있는 기본 배경이 남습니다.',
+  advancedDescription: '테마, 배율, 글꼴, 채팅 세부 정보, 창 배치'
 }

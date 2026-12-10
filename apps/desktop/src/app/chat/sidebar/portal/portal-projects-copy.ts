@@ -1,4 +1,4 @@
-import { type BundledLocale, isBundledLocale, useI18n } from '@/i18n'
+import { type BundledLocale, isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 
 /** Redesigned sidebar projects copy (portal-agent-projects.tsx & portal-create-project-dialog.tsx). */
 export interface PortalProjectsCopy {
@@ -385,9 +385,47 @@ const COPY: Record<BundledLocale, PortalProjectsCopy> = {
 }
 
 export function portalProjectsCopy(locale: string): PortalProjectsCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
 }
 
 export function usePortalProjectsCopy(): PortalProjectsCopy {
   return portalProjectsCopy(useI18n().locale)
+}
+
+const KO: PortalProjectsCopy = {
+  newChat: '새 채팅',
+  newChatIn: project => `${project}에서 새 채팅`,
+  projectActions: project => `프로젝트 동작: ${project}`,
+  renameLabel: project => `${project} 이름 바꾸기`,
+  addFolder: '폴더 추가…',
+  attachFolder: '폴더 연결…',
+  choosingFolder: '폴더 고르는 중…',
+  removeFolder: '폴더 제거',
+  deleteProject: '프로젝트 삭제',
+  deleteConfirmTitle: project => `“${project}”을(를) 삭제할까요?`,
+  attachedFolderToast: project => `${project}에 폴더를 연결했습니다.`,
+  deletedToast: project => `${project}을(를) 삭제했습니다.`,
+  createdToast: project => `${project}을(를) 만들었습니다.`,
+  createTitle: '새 프로젝트 만들기',
+  createForAgent: agent => `${agent}의 프로젝트를 만듭니다.`,
+  createForAgentAndMove: (agent, session) => `${agent}의 프로젝트를 만들고 ${session}을(를) 옮깁니다.`,
+  nameLabel: '이름',
+  namePlaceholder: '출시 준비',
+  nameTooLong: max => `사이드바에 맞도록 ${max}자 이하로 써 주세요.`,
+  nameDuplicate: name => `이 에이전트에는 “${name}” 프로젝트가 이미 있습니다.`,
+  undo: '실행 취소',
+  folderLabel: '폴더',
+  optionalLabel: '선택 사항',
+  folderHint: '이 프로젝트의 새 채팅은 Git과 파일 도구가 연결된 이 폴더에서 시작합니다.',
+  creating: '만드는 중…',
+  createAndMove: '만들고 옮기기',
+  createProject: '프로젝트 만들기',
+  importPrompt: count => `로컬 프로젝트 분류 ${count}개를 이 Hermes로 동기화할까요?`,
+  importSync: '동기화',
+  importSyncing: '동기화 중…',
+  importDismiss: '닫기',
+  importRetry: count => `로컬 프로젝트 분류 ${count}개 동기화…`,
+  importPartial: (imported, failed) => `채팅 ${imported}개를 동기화했습니다. ${failed}개는 실패했고 다시 시도할 수 있습니다.`,
+  importDone: count => `로컬 프로젝트 분류 ${count}개를 이 Hermes로 동기화했습니다.`,
+  importNothing: '모든 로컬 프로젝트 분류가 이미 동기화됐거나 더 이상 해당되지 않습니다.'
 }

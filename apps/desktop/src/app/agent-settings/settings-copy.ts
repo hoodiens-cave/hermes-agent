@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 import type { AgentSettingsSection } from './settings-routes'
@@ -554,6 +554,10 @@ const general = {
 } satisfies Record<BundledLocale, GeneralCopy>
 
 export const agentSettingsEditorCopy = (locale: string) => {
+  if (isKoreanLocale(locale)) {
+    return { ...KO, duplicate: '복제', generalPage: KO_GENERAL }
+  }
+
   const bundled = isBundledLocale(locale) ? locale : 'en'
 
   return { ...copy[bundled], duplicate: duplicate[bundled], generalPage: general[bundled] }
@@ -563,4 +567,60 @@ export function useAgentSettingsEditorCopy() {
   const { locale } = useI18n()
 
   return agentSettingsEditorCopy(locale)
+}
+
+const KO: EditorCopy = {
+  general: '일반',
+  access: '접근 권한',
+  runtime: '런타임',
+  limits: '런타임과 제한',
+  browser: '브라우저와 로그인',
+  providers: '공급자와 키',
+  safety: '안전과 승인',
+  invalid: '이 설정은 이 에이전트에 속하지 않습니다. 아래에서 섹션을 고르세요.',
+  soulDescription: '일반 텍스트나 Markdown. 변경 사항은 새 채팅부터 적용됩니다.',
+  characters: '글자',
+  voiceGroups: { conversation: '대화', listening: '듣기', speaking: '말하기' },
+  voiceAdvancedDescription: '녹음, 받아쓰기, 공급자 옵션',
+  voiceModeDescription:
+    '연결형: 음성 인식, 에이전트, 음성 합성 순서로 처리합니다. GPT-Live: 하나의 실시간 음성 모델이 실제 작업을 에이전트에게 넘깁니다.',
+  descriptions: {
+    general: '이름, 색, 이 에이전트가 실행되는 곳.',
+    instructions: '이 에이전트의 시스템 프롬프트와 페르소나입니다. 모든 새 채팅이 여기서 시작합니다.',
+    model: '이 에이전트가 쓰는 모델과, 모델이 실패했을 때 일어나는 일.',
+    chat: '이 에이전트가 말하는 방식과 보낸 내용을 다루는 방식.',
+    memory: '이 에이전트가 채팅 사이에 기억하는 것과 긴 채팅을 다루는 방식.',
+    voice: '이 에이전트가 듣고 대답하는 방식.',
+    tools: '이 에이전트가 쓰지 말아야 할 도구를 끕니다.',
+    skills: '이 에이전트가 쓸 수 있는 스킬을 고릅니다.',
+    plugins: '이 에이전트에 설치된 플러그인.',
+    messaging: 'Hermes 밖에서 이 에이전트와 대화할 수 있는 채널.',
+    schedules: '이 에이전트가 일정에 따라 실행하는 작업과 결과를 보내는 곳.',
+    safety: '이 에이전트가 먼저 묻는 경우와, 보고 닿을 수 있는 범위.',
+    browser: '이 에이전트가 쓸 수 있는 저장된 로그인과 브라우저 동작.',
+    providers: '이 에이전트가 모델에 닿을 때 쓰는 계정과 키.',
+    workspace: '이 에이전트가 일하는 곳과 코드가 실행되는 방식.',
+    limits: '이 에이전트의 명령이 실행되는 곳과 한 번의 실행이 갈 수 있는 범위.'
+  }
+}
+
+const KO_GENERAL: GeneralCopy = {
+  identity: '정체성',
+  nameDescription: '에이전트 목록과 채팅 머리글에 표시됩니다.',
+  profile: '파일',
+  folder: '에이전트 폴더',
+  folderDescription: '이 에이전트의 설정, SOUL.md, 메모리가 있는 곳.',
+  manage: '관리',
+  duplicateDescription: '이 에이전트를 복사해 새 에이전트를 시작합니다.',
+  deleteTitle: '에이전트 삭제',
+  deleteDescription: '이 에이전트와 설정을 영구 삭제합니다.',
+  color: '색',
+  colorDescription: '목록에서 이 에이전트에 색을 입힙니다.',
+  colorSwatch: '색',
+  envKeys: '환경 키',
+  envKeysDescription: '이 에이전트의 .env 파일에 있는 변수와 API 키.',
+  editKeys: '키 편집',
+  defaultAgent: '기본 에이전트',
+  defaultAgentDescription: '에이전트를 고르지 않았을 때 새 채팅에 쓰입니다.',
+  isDefaultAgentDescription: '에이전트를 고르지 않았을 때 새 채팅에 쓰입니다. 바꾸려면 다른 에이전트를 기본으로 지정하세요.'
 }

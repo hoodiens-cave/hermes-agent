@@ -1,4 +1,4 @@
-import { type BundledLocale, isBundledLocale, useI18n } from '@/i18n'
+import { type BundledLocale, isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import { RU_PLURAL } from '@/i18n/ru_plural'
 import { hostHas } from '@/lib/host-capabilities'
 
@@ -853,9 +853,99 @@ const COPY: Record<BundledLocale, SettingsPagesCopy> = {
 }
 
 export function settingsPagesCopy(locale: string): SettingsPagesCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
 }
 
 export function useSettingsPagesCopy(): SettingsPagesCopy {
   return settingsPagesCopy(useI18n().locale)
+}
+
+const KO: SettingsPagesCopy = {
+  archive: '보관',
+  newSessions: '새 채팅',
+  version: '버전',
+  hostIntro: {
+    notifications: {
+      browser: '탭이 백그라운드에 있을 때 Hermes가 사용자를 찾으면 이 브라우저에서 알립니다.',
+      device: '앱이 백그라운드에 있을 때 Hermes가 사용자를 찾으면 이 컴퓨터에서 알립니다.'
+    },
+    keybinds: {
+      browser: '이 브라우저의 단축키입니다. 단축키를 클릭하면 바꿀 수 있습니다.',
+      device: '이 컴퓨터의 단축키입니다. 단축키를 클릭하면 바꿀 수 있습니다.'
+    }
+  },
+  savedHere: { browser: '이 브라우저에 저장됨', device: '이 컴퓨터에 저장됨' },
+  archiveChats: {
+    period: '보관 시점',
+    off: '안 함',
+    afterDays: days => `${days}일 후`,
+    archived: '보관된 채팅',
+    archivedDesc: '채팅을 보관 해제하거나 영구 삭제합니다.',
+    view: '보관함 보기',
+    hide: '보관함 숨기기'
+  },
+  intro: {
+    account: 'Nous 계정의 요금제, 크레딧, 결제입니다. 로그인한 모든 기기에서 같습니다.',
+    gateways: '에이전트가 실행되는 곳과 Hermes가 닿을 수 있는 머신입니다. 에이전트는 연결한 머신에서 찾아냅니다.',
+    sessions: '모든 에이전트의 채팅 기록과 새 채팅이 시작되는 곳입니다.',
+    about: '이 앱과 내 머신의 버전 정보입니다.'
+  },
+  gateway: {
+    connectionMode: '연결 방식',
+    thisHost: '이 머신',
+    saved: '저장된 연결',
+    savedDesc: '이 앱이 닿을 수 있는, Hermes가 실행 중인 모든 머신.',
+    manage: '관리',
+    advancedDesc: '원격 업데이트, 시작, 진단',
+    agents: count => `에이전트 ${count}개`
+  },
+  about: {
+    app: '데스크톱 앱',
+    agentThisComputer: 'Hermes 에이전트 (이 컴퓨터)',
+    connectedMachine: '연결된 머신',
+    whatsNew: '새로운 기능',
+    checkForUpdates: '업데이트 확인',
+    detailsDesc: '빌드, 런타임, 설치 정보'
+  },
+  keybinds: {
+    bindings: '단축키',
+    all: '모든 단축키',
+    allDesc: '편집할 수 있는 전체 단축키 목록입니다.',
+    reset: '단축키를 기본값으로 되돌리기'
+  },
+  notifications: {
+    advancedDesc: '자주 쓰지 않는 알림',
+    browserAlerts: '브라우저 알림',
+    completionSound: '완료 소리'
+  },
+  account: { planCredits: '요금제와 크레딧' },
+  schedules: { scheduled: '예약됨', scheduledDesc: '매번 새로 시작하고, 고른 곳에 결과를 올립니다.' },
+  model: {
+    fallbacks: '대체 모델',
+    fallbacksDesc: '기본 모델이 실패하거나 사용량 제한에 걸리면 순서대로 시도할 예비 공급자와 모델입니다.'
+  },
+  providers: { addKey: '키 추가' },
+  messaging: {
+    channels: '채널',
+    channelsDesc: '여기로 보낸 메시지가 이 에이전트에게 전달됩니다.',
+    addChannel: '채널 추가',
+    manage: '관리',
+    reconnect: '다시 연결'
+  },
+  vault: {
+    credentials: '저장된 자격 증명',
+    credentialsDesc: '로그인 정보, 카드, 주소를 암호화해 보관합니다. 모델은 비밀번호를 보지 못합니다.',
+    managers: '비밀번호 관리자',
+    managersDesc: '세션마다 한 번 잠금을 풀면 에이전트가 쓸 수 있습니다.',
+    offline: 'Hermes가 오프라인입니다. 다시 연결되면 저장된 자격 증명이 나타납니다.'
+  },
+  configuration: {
+    title: '구성',
+    exportDesc: '이 에이전트의 설정을 JSON 파일로 내려받습니다.',
+    importDesc: '이전에 내보낸 JSON 파일로 설정을 바꿉니다.',
+    resetDesc: '모든 설정을 Hermes 기본값으로 되돌립니다. 되돌릴 수 없습니다.',
+    export: '내보내기',
+    import: '가져오기',
+    reset: '초기화…'
+  }
 }

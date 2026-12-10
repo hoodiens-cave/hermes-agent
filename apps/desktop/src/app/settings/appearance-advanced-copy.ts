@@ -1,4 +1,4 @@
-import { type BundledLocale, isBundledLocale } from '@/i18n'
+import { type BundledLocale, isBundledLocale, isKoreanLocale } from '@/i18n'
 
 type Row = readonly [title: string, description: string]
 
@@ -215,7 +215,7 @@ const COPY: Record<BundledLocale, AppearanceAdvancedCopy> = {
 }
 
 export function appearanceAdvancedCopy(locale: string): AppearanceAdvancedCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
 }
 
 const READING_WIDTH_LABELS: Record<BundledLocale, { comfortable: string; wide: string; full: string }> = {
@@ -231,5 +231,26 @@ const READING_WIDTH_LABELS: Record<BundledLocale, { comfortable: string; wide: s
 }
 
 export function readingWidthLabels(locale: string): { comfortable: string; wide: string; full: string } {
-  return READING_WIDTH_LABELS[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO_READING_WIDTH_LABELS : READING_WIDTH_LABELS[isBundledLocale(locale) ? locale : 'en'])
 }
+
+const KO: AppearanceAdvancedCopy = {
+  groups: { text: '텍스트', chat: '채팅', layout: '배치', device: '이 기기' },
+  interfaceScale: ['인터페이스 배율', '메뉴와 컨트롤의 크기입니다. Ctrl/Cmd + 와 − 도 됩니다.'],
+  chatFont: ['채팅 글꼴', 'OpenDyslexic 같은 읽기 쉬운 글꼴로 바꿉니다.'],
+  textDirection: ['텍스트 방향', '자동은 문단의 첫 글자를 따릅니다. 코드는 항상 왼쪽에서 오른쪽입니다.'],
+  toolCalls: ['도구 호출', '간단히는 원본 데이터를 숨기고, 기술적으로는 입력과 출력을 모두 보여 줍니다.'],
+  hideCodeDiffs: ['코드 변경 내용 숨기기', '파일 수정을 추가·삭제된 줄 수 한 줄 요약으로 보여 줍니다.'],
+  linkPreviews: ['링크 미리보기', 'YouTube, X 같은 사이트의 풍부한 임베드.'],
+  reactions: ['메시지 반응', '메시지에 이모지 반응을 주고받습니다.'],
+  vibeHearts: ['하트 효과', '고맙다고 하면 하트가 떠오릅니다.'],
+  bubble: ['말풍선 투명도', '0%면 불투명, 100%면 테두리만.'],
+  collapseThinking: ['생각 과정 접기', 'Hermes의 추론을 열기 전까지 접어 둡니다.'],
+  density: ['간격', '목록과 사이드바에서 행이 차지하는 공간.'],
+  readingWidth: ['읽기 너비', '큰 모니터에서 채팅 메시지와 입력창이 늘어나는 너비.'],
+  timeline: ['스레드 타임라인', '대화 오른쪽 가장자리를 따라 있는 이동 막대.'],
+  pricing: ['모델 가격', '모델 선택기에 100만 토큰당 가격을 보여 줍니다.'],
+  welcome: ['시작 화면', '빈 채팅에 표시되는 로고와 안내 문구.']
+}
+
+const KO_READING_WIDTH_LABELS = { comfortable: '보통', wide: '넓게', full: '전체' }

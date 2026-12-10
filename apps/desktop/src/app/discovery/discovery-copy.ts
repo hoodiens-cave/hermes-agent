@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 import type { OldNameAlias } from '@/lib/old-name-aliases'
 
@@ -547,9 +547,63 @@ const ar: DiscoveryCopy = {
 const COPY: Record<BundledLocale, DiscoveryCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function discoveryCopy(locale: string): DiscoveryCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
 }
 
 export function useDiscoveryCopy(): DiscoveryCopy {
   return discoveryCopy(useI18n().locale)
+}
+
+const KO: DiscoveryCopy = {
+  classicNames: {
+    sessions: '세션',
+    profiles: '프로필',
+    artifacts: '아티팩트',
+    cron: '예약 작업',
+    gateways: '게이트웨이'
+  },
+  tray: {
+    title: '알림',
+    heading: '알림과 업데이트',
+    unseen: '새 소식 있음',
+    empty: '지금은 새 소식이 없습니다.',
+    newBadge: '새로움',
+    markAllRead: '모두 읽음으로 표시',
+    dismiss: '닫기',
+    footnote: '업데이트는 지울 때까지 여기에 남습니다.',
+    openIntroduction: '소개 열기'
+  },
+  renameItem: {
+    title: 'Hermes가 새 모습이 됐습니다',
+    description: '새 이름과 작업이 있는 곳을 확인하세요',
+    action: '열기'
+  },
+  updateItem: { title: '업데이트 있음', description: '준비되면 설치하세요', action: '업데이트' },
+  routineResult: { description: (agent, when) => `${agent} · ${when} 완료`, action: '열기' },
+  newVersion: {
+    eyebrow: '업데이트 준비됨',
+    title: '새 버전의 Hermes가 준비됐습니다',
+    description: '새 채팅을 시작하면 불러옵니다. 하던 작업은 사라지지 않습니다.',
+    notice: '새 Hermes가 준비됐습니다. 새 채팅을 시작하면 불러옵니다.',
+    refresh: '지금 새로 고침',
+    later: '나중에'
+  },
+  renameSplash: {
+    eyebrow: '다시 오신 것을 환영합니다 / 바뀐 점',
+    title: 'Hermes가 새 모습이 됐습니다',
+    subtitle: '이름은 새롭지만 개념은 익숙합니다. 행을 고르면 새 위치로 갑니다.',
+    listLabel: '이름이 바뀐 것',
+    renamed: (classic, current) => `${classic}, 이제 ${current}`,
+    lines: {
+      chats: '각 채팅은 그것을 실행한 에이전트 아래에 있습니다',
+      agents: '설정과 메모리를 가진 나만의 전문가',
+      library: '에이전트가 만든 모든 것',
+      routines: '일정에 따라 계속 실행되는 작업',
+      machines: '에이전트가 실행되는 곳'
+    },
+    atLeast: count => `${count}+`,
+    footnote: '이동 항목을 클릭하거나 Esc를 누르면 닫힙니다. 알림에서 다시 열 수 있습니다.',
+    done: '시작해 볼까요'
+  },
+  formerlyLine: classic => `예전 이름: ${classic}`
 }

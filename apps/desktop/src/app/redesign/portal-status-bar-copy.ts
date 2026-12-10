@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 interface StatusBarCopy {
@@ -77,5 +77,13 @@ const copy = {
 export function usePortalStatusBarCopy(): StatusBarCopy {
   const { locale } = useI18n()
 
-  return isBundledLocale(locale) ? copy[locale] : copy.en
+  return isKoreanLocale(locale) ? KO : isBundledLocale(locale) ? copy[locale] : copy.en
+}
+
+const KO: StatusBarCopy = {
+  collapse: '상태 표시줄 접기',
+  open: '상태 표시줄 열기',
+  resetOrder: '순서 초기화',
+  reorderInstructions:
+    '이 항목을 옮기려면 Space나 Enter를 누르세요. 화살표 키로 옮기고 Space나 Enter로 놓거나, Escape로 취소합니다.'
 }

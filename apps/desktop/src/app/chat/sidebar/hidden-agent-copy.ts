@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 const en = {
@@ -191,5 +191,25 @@ const copy = {
 export function useHiddenAgentCopy(): HiddenAgentCopy {
   const { locale } = useI18n()
 
-  return isBundledLocale(locale) ? copy[locale] : copy.en
+  return isKoreanLocale(locale) ? KO : isBundledLocale(locale) ? copy[locale] : copy.en
+}
+
+const KO: HiddenAgentCopy = {
+  hiddenAgents: '숨긴 에이전트',
+  hide: '채팅 목록에서 숨기기',
+  show: '보이기',
+  showInChatList: '채팅 목록에 보이기',
+  newChat: '이 에이전트와 새 채팅',
+  manageAgent: '에이전트 보기와 관리',
+  actions: '에이전트 동작',
+  hiddenNotMuted: '숨김일 뿐 알림은 켜져 있음',
+  hideDescription: '채팅 목록에서만 이 에이전트를 뺍니다. 채팅은 검색에 남고 에이전트는 계속 일합니다.',
+  notificationsContinue: '알림은 계속 옵니다.',
+  attentionExplanation: '승인 요청이나 실패한 루틴처럼 사용자가 필요하면 숨긴 에이전트 아래에 점이 표시됩니다.',
+  restoreExplanation: '채팅 목록 맨 아래 숨긴 에이전트에서 언제든 되돌릴 수 있습니다.',
+  approval: '승인 기다리는 중',
+  input: '입력 필요',
+  failed: '실패',
+  running: '실행 중',
+  unread: '읽지 않음'
 }

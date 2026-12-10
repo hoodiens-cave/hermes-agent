@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 /** The redesign's page descriptions for routed pages whose heading had none (or only a raw count),
@@ -86,5 +86,13 @@ const COPY: Record<BundledLocale, PageFrameCopy> = {
 export function usePageFrameCopy(): PageFrameCopy {
   const { locale } = useI18n()
 
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
+}
+
+const KO: PageFrameCopy = {
+  agentsDescription: '이 기기와 연결한 머신의 모든 에이전트입니다. 하나를 열어 설정을 보고 바꾸세요.',
+  libraryDescription: '에이전트가 만들거나 저장한 이미지, 파일, 링크를 한곳에 모았습니다.',
+  messagingDescription: '이미 쓰는 채팅 앱에서 에이전트와 대화하고, 누가 대화할 수 있는지 고릅니다.',
+  schedulesDescription: '에이전트가 일정에 따라 실행하는 작업입니다. 루틴이 하는 일은 그 에이전트 설정에서 바꿉니다.',
+  webhooksTitle: '웹훅'
 }

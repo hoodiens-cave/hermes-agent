@@ -1,4 +1,4 @@
-import { type BundledLocale, isBundledLocale, useI18n } from '@/i18n'
+import { type BundledLocale, isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import { RU_NOUN } from '@/i18n/ru_plural'
 
 /** Branched chat sidebar & transcript copy across all 9 bundled desktop locales. */
@@ -92,9 +92,17 @@ const COPY: Record<BundledLocale, PortalBranchCopy> = {
 }
 
 export function portalBranchCopyFor(locale: string): PortalBranchCopy {
-  return isBundledLocale(locale) ? COPY[locale] : COPY.en
+  return isKoreanLocale(locale) ? KO : isBundledLocale(locale) ? COPY[locale] : COPY.en
 }
 
 export function usePortalBranchCopy(): PortalBranchCopy {
   return portalBranchCopyFor(useI18n().locale)
+}
+
+const KO: PortalBranchCopy = {
+  moreBranches: count => `분기 ${count}개 더`,
+  branchOf: parentTitle => `${parentTitle}의 분기`,
+  branchedFrom: { before: '', after: '에서 분기됨' },
+  openParentChat: parentTitle => `상위 채팅 열기: ${parentTitle}`,
+  untitledChat: '제목 없는 채팅'
 }

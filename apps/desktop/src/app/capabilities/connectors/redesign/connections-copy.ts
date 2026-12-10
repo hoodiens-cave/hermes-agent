@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 import { ar, ja, ru, zh, zhHant } from './connections-copy-intl'
@@ -483,9 +483,243 @@ function bundledLocaleOf(locale: string): BundledLocale {
 }
 
 export function connectionsCopy(locale: string): ConnectionsCopy {
+  if (isKoreanLocale(locale)) {
+    return KO
+  }
+
   return COPY[bundledLocaleOf(locale)]
 }
 
 export function useConnectionsCopy(): ConnectionsCopy {
   return connectionsCopy(useI18n().locale)
+}
+
+const KO: ConnectionsCopy = {
+  badges: { destructive: '파괴적', off: '꺼짐', read: '읽기', write: '쓰기' },
+  bulk: {
+    someOn: '일부 켜짐',
+    turnAllOff: '모두 끄기',
+    turnAllOn: '모두 켜기',
+    undo: '실행 취소'
+  },
+  card: {
+    add: '추가',
+    connect: '연결',
+    connected: '연결됨',
+    disconnect: '연결 끊기',
+    manage: '관리',
+    menu: '옵션 더 보기',
+    notConnected: '연결 안 됨',
+    reconnect: '다시 연결',
+    refreshTools: '도구 목록 새로 고침',
+    remove: '제거',
+    rename: '이름 바꾸기',
+    toolsOff: count => `도구 ${count}개 꺼짐`,
+    toolsOn: count => `도구 ${count}개 켜짐`,
+    toolsSomeOn: (on, total) => `도구 ${total}개 중 ${on}개 켜짐`,
+    waiting: '로그인 기다리는 중'
+  },
+  categories: {
+    google: { name: 'Google', subtitle: 'Gmail, 캘린더, 드라이브 등 Google 계정 전체.' },
+    'model-providers': { name: '모델 공급자', subtitle: 'AI 구독에 로그인하고 그 모델을 Hermes에서 씁니다.' },
+    'customers-growth': { name: '고객과 성장', subtitle: '마케팅, 영업, 고객 지원.' },
+    'data-analytics': { name: '데이터와 분석', subtitle: '제품과 데이터를 이해합니다.' },
+    'design-content': { name: '디자인과 콘텐츠', subtitle: '만들고, 디자인하고, 게시합니다.' },
+    engineering: { name: '엔지니어링', subtitle: '빌드, 호스팅, 모니터링.' },
+    money: { name: '금융', subtitle: '결제, 은행, 투자.' },
+    reference: { name: '참고 자료', subtitle: '채팅을 벗어나지 않고 찾아봅니다.' },
+    'travel-fitness': { name: '여행과 운동', subtitle: '여행을 계획하고 운동을 기록합니다.' },
+    'work-productivity': { name: '업무와 생산성', subtitle: '문서, 프로젝트, 회의, 팀이 쓰는 앱.' }
+  },
+  disconnect: {
+    body: name => `모든 에이전트가 ${name}에 접근할 수 없게 됩니다. 언제든 다시 연결할 수 있습니다.`,
+    cancel: '취소',
+    confirm: '연결 끊기',
+    title: name => `${name} 연결을 끊을까요?`
+  },
+  errors: {
+    connectBody: '로그인을 마쳤는지 확인하고 다시 시도하세요.',
+    connectTitle: name => `${name}을(를) 연결하지 못했습니다`,
+    dismiss: '닫기',
+    loadBody: '앱 상태를 확인하지 못했습니다. 이전에 불러온 내용은 그대로 있습니다.',
+    loadTitle: '연결을 불러오지 못했습니다',
+    tryAgain: '다시 시도'
+  },
+  facetTooltips: {
+    destructive: '파괴적: 데이터를 지우거나 작업을 되돌릴 수 있습니다.',
+    read: '읽기: 데이터를 볼 수 있지만 바꿀 수는 없습니다.',
+    write: '쓰기: 데이터를 만들고 바꿀 수 있습니다.'
+  },
+  filters: {
+    activeFilters: count => `필터 ${count}개`,
+    addMcpServer: 'MCP 서버 추가',
+    all: '전체',
+    allCategories: '모든 분류',
+    apply: '결과 보기',
+    backToConnections: '연결',
+    button: '필터',
+    categories: '분류',
+    categoryChipLabel: '분류',
+    chooseOne: '하나 고르기',
+    clear: '모두 지우기',
+    close: '닫기',
+    findCategory: '분류 찾기',
+    noResultsBody: '이 필터에 맞는 항목이 없습니다. 필터를 지우면 모든 앱이 보입니다.',
+    noResultsQuery: query => `“${query}”에 맞는 항목이 없습니다. 다른 검색어를 쓰거나 필터를 지우세요.`,
+    noResultsTitle: '맞는 연결이 없습니다',
+    resultCount: count => `연결 ${count}개`,
+    searchCategory: name => `${name} 검색`,
+    selectedCount: count => `${count}개 선택됨`,
+    showConnections: count => `연결 ${count}개 보기`,
+    status: '상태',
+    statusAny: '전체',
+    statusChipLabel: '상태',
+    statusConnected: '연결됨',
+    statusNotConnected: '연결 안 됨',
+    title: '필터'
+  },
+  page: {
+    appsTab: '앱',
+    subtitle: '이미 쓰는 앱을 연결하세요. 연결은 계정을 따라가며, 어떤 에이전트가 쓸지는 에이전트 설정에서 고릅니다.',
+    title: '연결'
+  },
+  provider: {
+    account: name => `${name} 계정`,
+    chooseMainModel: '기본 모델 고르기',
+    descriptions: { chatgpt: 'ChatGPT Plus 또는 Pro 요금제의 모델 사용' },
+    disconnectBody: name =>
+      `이 머신에서 이 에이전트에 저장된 모든 ${name} 계정에서 로그아웃하고, 그 모델이 모델 선택기에서 빠집니다. 이 에이전트의 ${name} 로그인을 공유하는 에이전트도 함께 잃습니다. 언제든 다시 연결할 수 있습니다.`,
+    models: '모델',
+    modelsBody: name => `${name} 모델이 모델 선택기에 있습니다. 채팅마다 고르거나 기본 모델로 지정하세요.`
+  },
+  removeAccount: {
+    body: name => `${name}이(가) 이 연결에서 제거됩니다. 앱은 다른 계정으로 계속 연결됩니다.`,
+    cancel: '취소',
+    confirm: '제거',
+    title: '이 계정을 제거할까요?'
+  },
+  search: { clear: '검색 지우기', placeholder: '앱과 키워드 검색' },
+  sections: {
+    connected: '연결됨',
+    other: '다른 앱',
+    seeAll: count => `${count}개 모두 보기`,
+    shownAbove: '이미 위에 있음',
+    suggested: '추천'
+  },
+  sheet: {
+    account: '계정',
+    accounts: '계정',
+    addAnAccount: '+ 계정 추가',
+    addAnotherAccount: '+ 다른 계정 추가',
+    availableLocalSubtitle: '끄면 이 에이전트가 서버의 도구를 보지 못합니다. 설치와 설정은 그대로 남습니다.',
+    availableLocalTitle: '이 에이전트에서 사용',
+    availableSubtitle: '끄면 이 계정에 로그인한 에이전트가 앱의 도구를 보지 못합니다. 계정은 연결된 채로 남습니다.',
+    availableToAgents: '에이전트에서 사용',
+    cancelConnection: '연결 취소',
+    changeAfterConnect: '연결한 뒤에 바꿀 수 있습니다.',
+    close: '닫기',
+    connected: '연결됨',
+    connectedOn: date => `${date}에 연결됨`,
+    disconnectFailed: app => `${app} 연결을 끊지 못했습니다. 인터넷 연결을 확인하고 `,
+    facetDescriptions: {
+      destructive: '영구 삭제',
+      read: '보기만',
+      write: '만들기와 편집'
+    },
+    finishSignIn: '로그인 마치기',
+    finishSignInBody: app => `브라우저의 ${app} 페이지에서 접근을 승인한 뒤 여기로 돌아오세요.`,
+    notConnected: '연결 안 됨',
+    permissionsTooltip: app => `각 도구가 읽기·쓰기·파괴적인지는 ${app}이(가) 정합니다. 어떤 것을 켤지는 사용자가 고릅니다.`,
+    previewAll: count => `${count}개 모두 미리 보기`,
+    removeAccountBody: app => `에이전트가 이 ${app} 계정을 더 이상 쓸 수 없습니다. 다른 계정은 연결된 채로 남습니다.`,
+    removeAccountTitle: alias => `“${alias}”을(를) 제거할까요?`,
+    removeFailed: alias => `“${alias}”을(를) 제거하지 못했습니다. 인터넷 연결을 확인하고 `,
+    removedSuccess: alias => `“${alias}”을(를) 제거했습니다`,
+    renamePlaceholder: '계정 이름',
+    reopenSignIn: '로그인 페이지 다시 열기',
+    reviewAll: count => `${count}개 모두 검토`,
+    reviewTools: '모든 도구 검토',
+    signInBody: app => `브라우저에서 ${app}을(를) 엽니다. Hermes는 비밀번호를 보지 않습니다.`,
+    signInWith: app => `${app}(으)로 로그인`,
+    startsOff: '꺼진 채로 시작',
+    startsOn: '켜진 채로 시작',
+    toolPermissions: '도구 권한',
+    tools: '도구',
+    toolsCount: count => `도구 ${count}개`,
+    waiting: '로그인 기다리는 중',
+    waitingFor: app => `${app} 기다리는 중…`
+  },
+  subgroups: {
+    'google-workspace': 'Google Workspace',
+    'ai-subscriptions': 'AI 구독',
+    'ai-media-presentations': 'AI, 미디어, 프레젠테이션',
+    'automation-ai-apis': '자동화, AI, API',
+    'bi-search-warehouses': 'BI, 검색, 데이터 웨어하우스',
+    'code-review-ci': '코드 리뷰와 CI',
+    communication: '커뮤니케이션',
+    'customer-support': '고객 지원',
+    'design-whiteboards': '디자인과 화이트보드',
+    'docs-files': '문서와 파일',
+    'docs-knowledge': '문서와 지식',
+    'hiring-people': '채용과 인사',
+    'hosting-databases': '호스팅과 데이터베이스',
+    'marketing-seo': '마케팅과 SEO',
+    'meetings-scheduling': '회의와 일정',
+    'monitoring-incidents': '모니터링과 장애',
+    'outdoors-fitness': '아웃도어와 운동',
+    'payments-commerce': '결제와 커머스',
+    'product-analytics': '제품 분석',
+    'projects-tasks': '프로젝트와 작업',
+    'sales-crm': '영업과 CRM',
+    'spend-investing-crypto': '지출, 투자, 암호화폐',
+    travel: '여행',
+    'websites-assets': '웹사이트와 자산'
+  },
+  toast: {
+    connected: name => `${name}이(가) 연결됐습니다.`,
+    disconnected: name => `${name} 연결이 끊겼습니다.`,
+    removed: name => `${name}을(를) 제거했습니다.`,
+    renamed: name => `${name}(으)로 이름을 바꿨습니다.`,
+    toolsOff: count => `도구 ${count}개를 껐습니다.`,
+    toolsOn: count => `도구 ${count}개를 켰습니다.`
+  },
+  toolFilters: {
+    all: '전체',
+    apply: '결과 보기',
+    areas: '영역',
+    behavior: '동작',
+    clear: '모두 지우기',
+    close: '닫기',
+    status: '상태',
+    title: '도구 필터',
+    uncategorised: '분류 없음'
+  },
+  tools: {
+    allAreas: '모든 영역',
+    areaChipLabel: '영역',
+    emptyBody: '이 앱이 공유한 도구가 없습니다.',
+    emptyTitle: '아직 도구가 없습니다',
+    errorBody: '도구 목록을 읽지 못했습니다. 다시 시도하세요.',
+    errorTitle: '도구를 불러오지 못했습니다',
+    filter: '필터',
+    findArea: '영역 찾기',
+    loading: '도구 불러오는 중',
+    lockedByOrg: '조직에서 꺼 둠',
+    noResultsBody: '이 검색이나 필터에 맞는 항목이 없습니다.',
+    noResultsTitle: '맞는 도구가 없습니다',
+    off: '꺼짐',
+    on: '켜짐',
+    pageSummary: (on, total, app) => `도구 ${total}개 중 ${on}개 켜짐. 변경 사항은 ${app}을(를) 쓰는 모든 에이전트에 적용됩니다.`,
+    pageTitle: app => `${app} 도구`,
+    permissionChipLabel: '권한',
+    searchAppTools: app => `${app} 도구 검색`,
+    searchPlaceholder: '도구 검색',
+    showTools: count => `도구 ${count}개 보기`,
+    subtitle: name => `${name}이(가) 할 수 있는 일을 고릅니다.`,
+    summary: (on, total) => `${total}개 중 ${on}개 켜짐`,
+    title: '모든 도구',
+    toolNamePrefix: '도구 이름:',
+    whatItDoes: '하는 일',
+    whatItDoesHint: '하나 이상 고르세요. 전체를 고르면 다른 선택이 지워집니다.'
+  }
 }

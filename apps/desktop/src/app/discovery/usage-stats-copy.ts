@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 /** The redesign's usage-stats offer (Figma 1335:32952, 1365:34379): the sidebar card, its short
@@ -267,9 +267,34 @@ const ar: UsageStatsCopy = {
 const COPY: Record<BundledLocale, UsageStatsCopy> = { en, fr, de, es, ja, zh, 'zh-hant': zhHant, ru, ar }
 
 export function usageStatsCopy(locale: string): UsageStatsCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
 }
 
 export function useUsageStatsCopy(): UsageStatsCopy {
   return usageStatsCopy(useI18n().locale)
+}
+
+const KO: UsageStatsCopy = {
+  card: {
+    title: '사용 통계를 공유할까요?',
+    body: 'Hermes 사용 정보를 공유해 사용 경험 개선을 도와주세요.',
+    details: '자세히',
+    share: 'Nous와 공유',
+    decline: '괜찮습니다',
+    later: '알림으로 옮기기'
+  },
+  dialog: {
+    title: 'Hermes 개선 돕기',
+    intro: '사용 통계를 공유하면 버그를 찾고 잘 되는 점을 파악할 수 있습니다. 채팅과 파일은 절대 공유되지 않습니다.',
+    sending: '임의의 ID로 하루에 한 번 보냅니다. 언제든 설정에서 끌 수 있습니다.',
+    seeShared: '공유되는 내용 보기',
+    share: '통계 공유',
+    notNow: '나중에'
+  },
+  tray: {
+    title: '사용 통계를 공유할까요?',
+    description: 'Hermes 개선을 도와주세요. 채팅과 파일은 절대 공유되지 않습니다.',
+    action: '검토',
+    clear: '지우기'
+  }
 }

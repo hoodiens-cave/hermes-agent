@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 /** Agent › Settings › Tools / Skills / Connectors & MCP / Plugins (Figma 895:13886, 895:14967,
@@ -495,9 +495,59 @@ const COPY: Record<BundledLocale, AgentCapabilityCopy> = {
 }
 
 export function agentCapabilityCopy(locale: string): AgentCapabilityCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
 }
 
 export function useAgentCapabilityCopy(): AgentCapabilityCopy {
   return agentCapabilityCopy(useI18n().locale)
+}
+
+const KO: AgentCapabilityCopy = {
+  showAll: count => `${count}개 모두 보기`,
+  moreTools: count => `+${count}개 더`,
+  less: '접기',
+  notAdded: '이 에이전트에 추가되지 않음',
+  notAddedDesc: '카탈로그에는 있지만 아직 이 에이전트에는 없습니다.',
+  tools: {
+    summary: (toolsets, tools) =>
+      `도구 묶음 ${toolsets}개 켜짐 · 도구 ${tools}개. 이 에이전트가 쓰지 말아야 할 것은 끄세요.`,
+    bannerTitle: '카탈로그의 도구 묶음 더 보기',
+    bannerBody: '검색, 미디어, 데스크톱 제어 등. 모두 기본 제공됩니다.',
+    onDesc: '도구 묶음은 안의 도구를 한꺼번에 켜거나 끕니다.',
+    offDesc: (shown, total) =>
+      shown < total
+        ? `${total}개 중 ${shown}개 표시. 하나를 켜면 이 에이전트가 그 도구를 쓸 수 있습니다.`
+        : '하나를 켜면 이 에이전트가 그 도구를 쓸 수 있습니다.',
+    otherKeys: '기타'
+  },
+  skills: {
+    summary: count => `이 에이전트에 스킬 ${count}개 켜짐. 쓰지 말아야 할 것은 끄세요.`,
+    bannerTitle: '이 에이전트에 새로운 전문성 주기',
+    bannerBody: count => `바로 쓸 수 있는 스킬 ${count}개, 클릭 한 번이면 추가됩니다.`,
+    browse: '스킬 카탈로그 둘러보기',
+    builtIn: '기본 제공',
+    builtInDesc: (shown, total) =>
+      shown < total ? `모든 에이전트에 기본 포함. ${total}개 중 ${shown}개 표시.` : '모든 에이전트에 기본 포함.',
+    added: '카탈로그에서 추가함',
+    addedDesc: '이 에이전트에만 설치됩니다. 제거해도 다른 에이전트에는 영향이 없습니다.'
+  },
+  connectors: {
+    bannerTitle: '내 앱을 채팅으로 가져오기',
+    bannerBody: '한 번 로그인하면 모든 에이전트에서 씁니다.',
+    browse: '앱 연결과 MCP 서버 추가',
+    connected: '연결된 앱',
+    connectedDesc: '모든 에이전트에 한 번 로그인됨. 이 에이전트가 쓰지 말아야 할 것은 끄세요.',
+    servers: 'MCP 서버',
+    serversDesc: '이 에이전트에만 설치되며, 자체 서버 주소와 인수를 가집니다.',
+    addServer: 'MCP 서버 추가'
+  },
+  plugins: {
+    bannerTitle: '플러그인으로 Hermes 확장하기',
+    bannerBody: count => `Nous와 커뮤니티가 만든 플러그인 ${count}개.`,
+    browse: '플러그인 카탈로그 둘러보기',
+    onAgent: '이 에이전트에',
+    onAgentDesc: '각 플러그인의 이 에이전트용 사본입니다. 여기서 제거해도 다른 에이전트에는 영향이 없습니다.',
+    inApp: '앱에서 실행',
+    inAppDesc: '데스크톱 플러그인은 모든 에이전트에 한꺼번에 작동합니다. 여기서 바꾸거나 제거하면 모두에 적용됩니다.'
+  }
 }

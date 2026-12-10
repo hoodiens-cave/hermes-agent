@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 const copy = {
@@ -52,5 +52,11 @@ const copy = {
 export function useNewSessionCopy() {
   const { locale } = useI18n()
 
-  return isBundledLocale(locale) ? copy[locale] : copy.en
+  return isKoreanLocale(locale) ? KO : isBundledLocale(locale) ? copy[locale] : copy.en
+}
+
+const KO: typeof copy.en = {
+  newSessionIn: '새 채팅 위치',
+  blank: '빈 채팅 시작',
+  blankHint: '이 머신의 기본 에이전트를 씁니다.'
 }

@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 type Row = readonly [title: string, description: string]
@@ -368,5 +368,43 @@ const COPY: Record<BundledLocale, AgentSettingsLayoutCopy> = {
 export function useAgentSettingsLayoutCopy(): AgentSettingsLayoutCopy {
   const { locale } = useI18n()
 
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
+}
+
+const KO: AgentSettingsLayoutCopy = {
+  groups: {
+    responses: '응답',
+    memory: '메모리',
+    longChats: '긴 채팅',
+    project: '프로젝트',
+    execution: '실행'
+  },
+  summaries: {
+    model: '컨텍스트 창, 하위 에이전트, 다중 모델 설정',
+    chat: '첨부 파일과 시간대',
+    memory: '예산과 압축 조정',
+    workspace: '저장소 탐색, 셸 환경, 파일 제한',
+    limits: '재시도, 시간 제한, 출력 제한',
+    safety: '시간 제한, 허용 목록, 복구',
+    browser: '브라우저 프로필과 사설 네트워크 접근',
+    providers: '사용자 지정 엔드포인트와 환경 변수',
+    tools: '일부 도구 묶음이 호출하는 서비스의 API 키와 엔드포인트'
+  },
+  rows: {
+    'display.personality': ['성격', '새 채팅의 기본 말투입니다. 채팅마다 어조를 따로 조정할 수도 있습니다.'],
+    'display.show_reasoning': ['추론 표시', '모델이 생각 과정을 공유할 때 보여 주는 방식.'],
+    'memory.memory_enabled': ['영구 메모리', '다음 채팅에 도움이 되는 기억을 오래 저장합니다.'],
+    'memory.user_profile_enabled': ['사용자 프로필', '사용자 선호를 간단한 프로필로 유지합니다.'],
+    'memory.provider': ['메모리 공급자', '기억이 저장되는 곳.'],
+    'compression.enabled': ['자동 압축', '채팅이 길어지면 오래된 맥락을 요약합니다.'],
+    'stt.enabled': ['음성 인식', '음성 메시지를 텍스트로 바꿉니다.'],
+    'stt.provider': ['음성 인식 공급자', '말한 내용을 받아 적습니다.'],
+    'voice.auto_tts': ['응답 소리 내어 읽기', '이 에이전트의 답변을 자동으로 읽어 줍니다.'],
+    'tts.provider': ['음성 합성 공급자', '답변을 음성으로 바꿉니다.'],
+    'terminal.cwd': ['작업 폴더', '이 에이전트의 도구와 터미널 작업 기본 폴더.'],
+    'code_execution.mode': ['코드 실행 모드', '코드를 현재 프로젝트 안에 얼마나 엄격하게 묶어 둘지.'],
+    'terminal.backend': ['실행 백엔드', '터미널 명령이 실행되는 곳.'],
+    'agent.max_turns': ['최대 에이전트 단계', '실행이 멈추기 전 도구 호출 턴의 최대 수.'],
+    vault: ['비밀번호와 로그인', '브라우저 에이전트가 쓸 수 있는 자격 증명.']
+  }
 }

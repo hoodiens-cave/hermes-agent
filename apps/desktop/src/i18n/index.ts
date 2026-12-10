@@ -43,3 +43,4 @@ export {
 } from './registry'
 export { runtimeTranslations, setRuntimeI18nLocale, translateNow } from './runtime'
 export type { BundledLocale, Locale, ToolTitleKey, Translations } from './types'
+export { isKoreanLocale } from './korean'

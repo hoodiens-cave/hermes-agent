@@ -1,4 +1,4 @@
-import { type BundledLocale, isBundledLocale } from '@/i18n'
+import { type BundledLocale, isBundledLocale, isKoreanLocale } from '@/i18n'
 import type { PortalSidebarStyle } from '@/store/portal-sidebar-style'
 
 type Row = readonly [title: string, description: string]
@@ -106,5 +106,16 @@ const COPY: Record<BundledLocale, AppearanceThemeCopy> = {
 }
 
 export function appearanceThemeCopy(locale: string): AppearanceThemeCopy {
-  return COPY[isBundledLocale(locale) ? locale : 'en']
+  return (isKoreanLocale(locale) ? KO : COPY[isBundledLocale(locale) ? locale : 'en'])
+}
+
+const KO: AppearanceThemeCopy = {
+  colorMode: ['색상 모드', '밝은 색이나 어두운 색을 쓰거나 시스템 설정을 따릅니다.'],
+  accent: ['강조 색', '강조 표시와 선택된 컨트롤의 색을 정합니다.'],
+  sidebarView: '사이드바 보기',
+  sidebarViews: {
+    cards: ['기본', '넉넉한 카드. 한 기기에서 에이전트를 몇 개만 쓸 때 좋습니다.'],
+    slim: ['좁게', '더 얇은 행이지만 여유는 충분히 남깁니다.'],
+    rows: ['아주 좁게', '화면에 채팅을 최대한 많이 담는 최대 밀도.']
+  }
 }

@@ -1,4 +1,4 @@
-import { isBundledLocale, useI18n } from '@/i18n'
+import { isBundledLocale, isKoreanLocale, useI18n } from '@/i18n'
 import type { BundledLocale } from '@/i18n/types'
 
 /** Copy for the agent page's Overview, its sheets, collection pages and Instructions page
@@ -868,10 +868,105 @@ const copy = {
   }
 } satisfies Record<BundledLocale, AgentOverviewCopy>
 
-export const agentOverviewCopy = (locale: string) => (isBundledLocale(locale) ? copy[locale] : copy.en)
+export const agentOverviewCopy = (locale: string) => (isKoreanLocale(locale) ? KO : isBundledLocale(locale) ? copy[locale] : copy.en)
 
 export function useAgentOverviewCopy() {
   const { locale } = useI18n()
 
   return agentOverviewCopy(locale)
+}
+
+const KO: AgentOverviewCopy = {
+  needsAttention: '확인이 필요합니다',
+  attentionNoProvider: 'AI 공급자가 설정되지 않았습니다. 채팅을 시작하려면 하나 추가하세요.',
+  attentionChatApp: (app: string) => `${app} 연결이 끊겼습니다.`,
+  attentionRoutine: (name: string) => `${name}이(가) 마지막 실행에서 실패했습니다.`,
+  fix: '해결',
+  whoItIs: '정체성',
+  howItThinks: '생각하는 방식',
+  whatItCanUse: '쓸 수 있는 것',
+  howItWorksOnItsOwn: '스스로 일하는 방식',
+  advanced: '고급',
+  nameColor: '이름과 색',
+  instructions: '지침',
+  conversationStyle: '대화 스타일',
+  voice: '음성',
+  aiModel: 'AI 모델',
+  memory: '메모리',
+  memoryDescription: '채팅 사이에 기억하는 것',
+  usage: '사용량',
+  usageValue: (tokens: string) => `${tokens} 토큰`,
+  providers: 'AI 공급자와 키',
+  providersDescription: '모든 에이전트가 함께 씀',
+  openInSettings: '설정에서 열기',
+  moreSettings: '설정 더 보기',
+  noModels: '아직 사용할 수 있는 모델이 없습니다.',
+  settings: '설정',
+  connectedApps: '연결된 앱',
+  connectedAppsDescription: 'Google Docs처럼 읽고 작업할 수 있는 앱',
+  skills: '스킬',
+  skillsDescription: '어떤 종류의 작업에 따르는 노하우',
+  skillsValue: (on: number, total: number) => `${total}개 중 ${on}개 켜짐`,
+  actions: '동작',
+  actionsDescription: '웹 검색이나 코드 실행처럼 할 수 있는 일',
+  actionsValue: (n: number) => `${n}개 켜짐`,
+  plugins: '플러그인',
+  pluginsDescription: 'Hermes Market의 추가 기능',
+  pluginsNone: '없음',
+  runsInApp: '앱에서 실행',
+  runsInAppHint: '여기서 바꾸거나 제거하면 모든 에이전트에 적용됩니다.',
+  websiteLogins: '웹사이트 로그인',
+  websiteLoginsDescription: '내장 브라우저에서 로그인할 수 있는 사이트',
+  chatApps: '채팅 앱',
+  chatAppsDescription: 'Telegram, Discord, Slack에서 대화하기',
+  notSetUp: '설정 안 됨',
+  routines: '루틴',
+  routinesDescription: '일정에 따라 실행하는 작업',
+  routinesValue: (n: number) => `루틴 ${n}개`,
+  routinesFailing: (n: number) => `${n}개 실패 중`,
+  askBeforeActing: '행동 전에 묻기',
+  askBeforeActingDescription: '먼저 확인을 받는 경우',
+  workspace: '작업 공간',
+  runtimeLimits: '런타임과 제한',
+  sheetNameColorDescription: '이 에이전트의 모양과 이름.',
+  sheetStyleDescription: '이 에이전트가 모든 채팅에 가져오는 성격.',
+  sheetModelDescription: '이 에이전트가 생각할 때 쓰는 모델.',
+  sheetAskDescription: '이 에이전트가 행동하기 전에 확인을 받는 경우.',
+  sheetCouldNotSave: '저장하지 못했습니다. 변경 사항을 되돌렸습니다.',
+  tryAgain: '다시 시도',
+  defaultOption: '기본값',
+  failed: '실패',
+  findMore: '더 찾기',
+  turnAllOn: '모두 켜기',
+  turnAllOff: '모두 끄기',
+  undo: '실행 취소',
+  bulkDone: (count: number, on: boolean) => (on ? `${count}개를 켰습니다` : `${count}개를 껐습니다`),
+  searchPlaceholder: (count: number, noun: string) => `${noun} ${count}개 검색`,
+  on: '켜짐',
+  off: '꺼짐',
+  needsKey: '키 필요',
+  setUp: '설정',
+  noItems: '아직 아무것도 없습니다.',
+  saveFailed: '저장하지 못했습니다. 스위치를 되돌렸습니다.',
+  loadFailed: '이 목록을 불러오지 못했습니다.',
+  retry: '다시 시도',
+  memoryPageDescription: '이 에이전트가 채팅 사이에 기억하는 것.',
+  browserPageDescription: '이 에이전트가 내장 브라우저에서 로그인할 수 있는 사이트.',
+  instructionsLeaveTitle: '저장하지 않고 나갈까요?',
+  instructionsLeaveDescription: '지침의 변경 사항이 사라집니다.',
+  keepEditing: '계속 편집',
+  discardChanges: '변경 사항 버리기',
+  instructionsPageDescription: '이 에이전트의 시스템 프롬프트와 페르소나입니다. 모든 새 채팅이 여기서 시작합니다.',
+  generalPageDescription: '이 에이전트의 이름, 폴더, 관리 동작.',
+  workspacePageDescription: '이 에이전트가 일하는 곳과 코드가 실행되는 방식.',
+  limitsPageDescription: '이 에이전트의 명령이 실행되는 곳과 한 번의 실행이 갈 수 있는 범위.',
+  providersPageDescription: '이 에이전트가 모델에 닿을 때 쓰는 계정과 키.',
+  messagingPageDescription: 'Hermes 밖에서 이 에이전트와 대화할 수 있는 채널.',
+  deleteAgentTitle: (name: string) => `${name}을(를) 삭제할까요?`,
+  deleteAgentDescription: '에이전트와 폴더를 채팅, 메모리, 스킬과 함께 삭제합니다. 되돌릴 수 없습니다.',
+  deleteAgent: '에이전트 삭제',
+  machineOffline: (machine: string) => `${machine}이(가) 오프라인입니다. 다시 연결되면 설정이 다시 나타납니다.`,
+  couldNotLoad: '불러오지 못했습니다',
+  needsSetupSummary: (name: string, more: number) =>
+    more ? `${name} 외 ${more}개에 설정이 필요합니다` : `${name}에 설정이 필요합니다`
 }
